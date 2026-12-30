@@ -1,0 +1,14 @@
+node_modules/
+dist/
+output/
+.playwright-cli/
+public/cad/
+*.local
+
+projects/
+tmp/
+CONTINUITY.md
+AGENTS.md
+.env
+.env.*
+*.log

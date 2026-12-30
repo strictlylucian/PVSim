@@ -1,0 +1,9 @@
+{
+ "multi":{"name":"Multi RS Solar • PMR482602020","file":"Multi-RS-Solar-PMR482602020-(step).STEP","mount":"Wall • upright"},
+ "meter":{"name":"VM-3P75CT","file":"DimensionDrawing-Energy-Meter-VM-3P75CT-3D.STEP","mount":"DIN rail"},
+ "battery":{"name":"Lithium NG • 51.2 V 100 Ah","file":"LiFePO4-Battery-51.2V100Ah-NG-(stp).STEP","mount":"Floor • secured"},
+ "gx":{"name":"Cerbo GX","file":"DimensionDrawing_CerboGX-3D.STEP","mount":"Backplate"},
+ "fuse":{"name":"Lynx Class-T Power In M10","file":"DimensionDrawing-Lynx-Class-T-power-in-(M10)-3D.STEP","mount":"Backplate"},
+ "bus":{"name":"Lynx Distributor M10","file":"Dimension-Drawing-Distributor-(M10)-3D.STEP","mount":"Backplate"},
+ "bms":{"name":"Lynx Smart BMS 500 NG","file":"Lynx-Smart-BMS-500-NG-(M10)-3D.STEP","mount":"Backplate"}
+}

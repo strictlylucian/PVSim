@@ -1,0 +1,73 @@
+import {atFace} from './planes'
+import L from 'leaflet'
+import {centerOf,projection} from './geometry'
+import type {Point} from './project'
+import type {Plan,Editor} from './shared'
+export const outlineColour=()=>getComputedStyle(document.documentElement).getPropertyValue('--panel-line').trim()
+const blend=(a:Point,b:Point,t:number):Point=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]
+export function drawOverlay(map:L.Map,plan:Plan,ed:Editor,showPanels:boolean,labels:boolean){
+ const {p,change,s,layout}=plan
+ const stroke=outlineColour()
+ const layer=L.layerGroup().addTo(map)
+ const editing=ed.tool==='select'&&!showPanels
+ function tag(pt:Point,text:string,cls:string){
+  L.marker(pt,{interactive:false,keyboard:false,icon:L.divIcon({className:'tag',html:'<div class="'+cls+'">'+text+'</div>',iconSize:[0,0]})}).addTo(layer)
+ }
+ function outline(r:Point[],idx:number,hole:boolean){
+  const selected=idx===ed.index&&!hole
+  L.polygon(r,{color:'#0a1a2c',weight:selected?4.5:3,opacity:.65,fill:false,interactive:false}).addTo(layer)
+  const path=L.polygon(r,{color:hole?'#ffb971':selected||showPanels?stroke:'#ccd9e6',weight:hole?2:selected?2.5:1.8,fillColor:hole?'#ed7439':stroke,
+   fillOpacity:hole?.34:showPanels?.09:selected?.16:.04,interactive:editing,bubblingMouseEvents:false}).addTo(layer)
+  if(!hole)path.on('click',()=>ed.select(idx))
+  if(selected&&!showPanels&&labels){
+   const {local}=projection(atFace(p,idx),r)
+   const middle=centerOf(r)
+   tag(middle,layout.parts[idx].gross.toFixed(1)+' m²','area-tag')
+   r.forEach((a,i)=>{
+    const b=r[(i+1)%r.length],m=blend(a,b,.5)
+    const [x,y]=local(a),[u,v]=local(b),len=Math.hypot(x-u,y-v)
+    const span=map.latLngToContainerPoint(a).distanceTo(map.latLngToContainerPoint(b))
+    if(span<104)return
+    const point=map.latLngToLayerPoint(m)
+    const d=map.latLngToLayerPoint(b).subtract(map.latLngToLayerPoint(a))
+    const normal=L.point(d.y,-d.x).divideBy(span)
+    const offset=Math.abs(normal.x)*30+Math.abs(normal.y)*21
+    const pos=map.layerPointToLatLng(point.add(normal.multiplyBy(offset)))
+    tag([pos.lat,pos.lng],len.toFixed(1)+' m','edge-tag')
+   })
+  }
+  if(!editing||(!selected&&!hole))return
+  function update(points:Point[]){
+   const key=hole?'holes':'roofs'
+   change({[key]:p[key].map((r,i)=>i===idx?points:r)})
+  }
+  r.forEach((pt,i)=>{
+   const marker=L.marker(pt,{draggable:true,keyboard:false,icon:L.divIcon({className:hole?'vertex small':'vertex',iconSize:hole?[8,8]:[13,13]})}).addTo(layer)
+   const moved=()=>{const {lat,lng}=marker.getLatLng();return r.map((v,j):Point=>i===j?[lat,lng]:v)}
+   marker.on('drag',()=>path.setLatLngs(moved()))
+   marker.on('dragend',()=>{const next=moved();marker.setLatLng(pt);path.setLatLngs(r);update(next)})
+   marker.on('contextmenu',()=>{if(r.length>3)update(r.filter((_,j)=>j!==i))})
+   const next=r[(i+1)%r.length]
+   if(!hole&&map.latLngToContainerPoint(pt).distanceTo(map.latLngToContainerPoint(next))>65){
+    L.marker(blend(pt,next,.5),{icon:L.divIcon({className:'midpoint',iconSize:[9,9]}),title:'Insert corner'}).addTo(layer)
+     .on('click',()=>update([...r.slice(0,i+1),blend(pt,next,.5),...r.slice(i+1)]))
+   }
+  })
+ }
+ p.roofs.forEach((r,i)=>{
+  outline(r,i,false)
+  for(const line of layout.parts[i].lines)L.polyline(line,{color:'#fff',weight:1.4,opacity:.9,dashArray:'6 6',interactive:false}).addTo(layer)
+ })
+ p.holes.forEach((r,i)=>outline(r,i,true))
+ if(showPanels){
+  const lines:Point[][]=[]
+  s.indices.map(i=>layout.panels[i]).forEach(box=>{
+   const [a,b,c,d]=box
+   L.polygon(box,{color:'#d5e5f7',weight:1.25,fillOpacity:.96,fillColor:'#10264e',interactive:false}).addTo(layer)
+   for(const t of [.25,.5,.75])lines.push([blend(a,b,t),blend(d,c,t)])
+   for(const t of [.167,.333,.5,.667,.833])lines.push([blend(a,d,t),blend(b,c,t)])
+  })
+  L.polyline(lines,{weight:.65,color:'#789ac4',opacity:.8,interactive:false}).addTo(layer)
+ }
+ return ()=>{layer.remove()}
+}

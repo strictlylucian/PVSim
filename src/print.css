@@ -1,0 +1,32 @@
+@page{size:A4;margin:14mm 16mm}
+@media print{
+ :root{
+  color-scheme:light;--bg:white;--surface:white;--raised:white;--line:#ced4d8;
+  --ink:#17212a;--muted:#344450;--accent:#234f96;--success:#156044;--warning:#964b00;
+  font-size:12px
+ }
+ header,aside,footer,button,.toast,.screen,.print section label,.chain{display:none!important}
+ .print,main,.stage{display:block;height:auto;overflow:visible}
+ .sheet{padding:0;margin:0;width:100%}
+ .sheet .row,.sheet .check{padding:5px 0;font-size:12px}
+ .sheet label.check{color:var(--ink)}
+ .sheet .chart svg{height:74px}
+ .print .wiring polyline.PV1{stroke:#92beff}
+ .print .wiring p{display:none}
+ .sheet .print h1{margin-bottom:8px}
+ .sheet p,.sheet small{font-size:12px;margin:7px 0}
+ .sheet h1{font-size:22px}
+ .sheet h2{font-size:19px}
+ .sheet h3{font-size:15px;margin:16px 0 6px}
+ .sheet section{padding:6px 0;border:0}
+ .sheet section>*{margin-top:3px}
+ .sheet td,.sheet th{font-size:12px;padding:6px}
+ .sheet .check input{appearance:none;border:1px solid #7288a8;width:14px;height:14px;border-radius:2px;margin:0}
+ .sheet .check input:checked{background:var(--accent)}
+ .print p{white-space:pre-wrap}
+ .print .wiring svg{max-height:255px}
+ .pageTitle{break-before:page}
+ .check,.row,tr,.chart{break-inside:avoid}
+ h2,h3{break-after:avoid}
+ *{print-color-adjust:exact}
+}

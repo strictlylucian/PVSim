@@ -1,0 +1,10 @@
+import {createRoot} from 'react-dom/client'
+import '@fontsource-variable/inter/index.css'
+import './tokens.css'
+import './style.css'
+import './dialog.css'
+import './print.css'
+import './circuit.css'
+import {App} from './App'
+import {Bootstrap} from './Bootstrap'
+createRoot(document.getElementById('root')!).render(<Bootstrap app={App}/>)

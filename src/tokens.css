@@ -1,0 +1,29 @@
+:root{
+ color-scheme:dark;
+ --bg:#0e1116;
+ --surface:#161a21;
+ --raised:#1e232c;
+ --hover:#282f3a;
+ --line:#2b313c;
+ --border:#3d4551;
+ --ink:#f1f4f9;
+ --muted:#abb5c5;
+ --accent:#92beff;
+ --action:#305fbd;
+ --action-hover:#396ac5;
+ --on-action:#fff;
+ --tint:#202f45;
+ --selection:#6389bb;
+ --selected-row:#1d2938;
+ --selected-edge:#384f6c;
+ --focus:#acd4ff;
+ --warning:#f2bf83;
+ --success:#7acbab;
+ --panel-line:#69ceff;
+ --float:#151a22fa;
+ --float-shadow:0 2px 4px #0002,0 6px 16px #0003;
+ --r-tight:3px;
+ --r:5px;
+ --r-group:7px;
+ --r-dialog:10px;
+}

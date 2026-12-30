@@ -1,0 +1,127 @@
+.circuitEditor{max-width:1650px;margin:auto;padding:clamp(16px,2vw,32px)}
+.circuitHead,.boardTabs,.boardTools,.inspect,.legend,.legend span,.actions,.issue,.boardTabs small,.linkList,.runLength{display:flex;align-items:center;gap:10px}
+.circuitHead,.boardTabs,.boardTools,.inspect{justify-content:space-between}
+.circuitHead small{margin-top:4px}
+.actions{gap:4px}
+.actions .primary{margin-left:8px}
+.boardTabs{margin:17px 0 12px}
+.boardTabs .switch{background:var(--surface);border:1px solid var(--line)}
+.boardTabs .switch button{padding:0 15px;min-height:31px}
+.boardTabs small{gap:7px}
+.issue{margin:10px 0;font-size:13px;flex-wrap:wrap}
+.issue .text{min-height:24px}
+.board,.diagramSheet{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-group);overflow:hidden}
+.boardTools{padding:4px 16px;border-bottom:1px solid var(--line)}
+.legend{gap:18px;flex-wrap:wrap}
+.legend span{font-size:12px;gap:6px;color:var(--muted)}
+.solar{--wire:#f1ba66}
+.ac{--wire:#77b6ff}
+.storage{--wire:#57d2bc}
+.control{--wire:#c6a4ff}
+.legend i{display:block;width:17px;border-top:2px solid var(--wire)}
+.legend .control i{border-top-style:dashed}
+.flowWrap,.sceneFrame{height:clamp(405px,calc(100dvh - 406px),860px);min-width:0;position:relative}
+.flowWrap .react-flow{--xy-background-color:#11161e;--xy-background-pattern-color:#324153;--xy-edge-stroke-width:2.3;--xy-connectionline-stroke:var(--focus)}
+.graphTools{display:flex;gap:3px}
+.toolsMount{margin-left:auto}
+.boardTools .findPart{max-width:210px;width:22%;height:34px;font-size:12px;padding-inline:8px}
+.oneView .sceneFrame{height:clamp(420px,calc(100dvh - 338px),940px)}
+.singleLine{width:100%;margin-top:12px}
+.conductor{fill:var(--wire)}
+@media(max-width:1230px){.boardTools{flex-wrap:wrap}.legend{gap:9px}}
+.graphTools .icon{width:32px;height:32px;min-height:32px}
+.graphTools .lucide{width:16px}
+.flowWrap .react-flow__attribution{background:var(--surface);font-size:10px}
+.flowWrap .react-flow__attribution a{color:var(--muted)}
+.flowWrap .graphEdge .react-flow__edge-path,.trace{fill:none;stroke:var(--wire);stroke-width:2.5}
+.flowWrap .graphEdge.control .react-flow__edge-path,.control .trace{stroke-dasharray:7 5}
+.flowWrap .graphEdge.open .react-flow__edge-path,.open .trace{stroke-dasharray:3 7;stroke:var(--muted);stroke-width:2}
+.flowWrap .graphEdge:is(.highlight,:hover) .react-flow__edge-path{stroke-width:4}
+.flowWrap .quiet{opacity:.43}
+.flowWrap .quiet:hover{opacity:1}
+.flowWrap .react-flow__handle.socket{width:12px;height:12px;border:2px solid #11161e;background:var(--wire)}
+.flowWrap .react-flow__handle.open{border:2px solid var(--wire);background:#11161e}
+.flowWrap .react-flow__handle.socket:is(:hover,.paired){outline:3px solid var(--wire);outline-offset:4px}
+.inverter .socket:is(.socket-PV1-B,.socket-AC-3){top:16%}
+.inverter .socket-PV2-B{top:64%}
+.inverter .socket-OUT-1{top:56.5%}
+.inverter .socket-AUX-1{top:87.5%}
+.inverter .socket-BAT-4,.bms .socket-SENSE{left:24%}
+.inverter .socket-GX,.bms .socket-BMS{left:76%}
+.grid .socket-AC-S{left:44%}
+.bank .socket-SENSE{left:50%}
+.part{color:var(--wire)}
+.part .case{stroke:#465669;stroke-width:1.6;fill:#202a37}
+.part.inverter .case{stroke:#5f91d2;fill:#1a2d45}
+.part .invTop{fill:#325783}
+.part text{fill:var(--ink);font-size:15px;font-weight:570;text-anchor:middle;letter-spacing:0}
+.part .ports text{fill:var(--wire);font-size:13px}
+.part .ports [text-anchor=start]{text-anchor:start}
+.part .ports [text-anchor=end]{text-anchor:end}
+.part .sub{fill:var(--muted);font-size:13px;font-weight:470}
+.part .invName{font-size:19px}
+.part .invBrand{font-size:12px;letter-spacing:1px;fill:white}
+.part .divider{stroke:var(--selection)}
+.part .symbol{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.part .moduleArt rect{fill:#244775;stroke:#bfdcff;stroke-width:1.6}
+.part .moduleArt path{fill:none;stroke:#88acda;stroke-width:1}
+.part svg.lucide.deviceGlyph{height:30px;width:30px;stroke-width:1.65}
+.part svg{display:block}
+.graphPart:is(:hover,.highlight) .case,.react-flow__node:focus-visible .case{stroke:var(--wire);stroke-width:3}
+.connectHint{position:absolute;inset:6px auto auto 8px;color:var(--ink);background:var(--tint);padding:8px 12px;border-radius:var(--r)}
+.inspect{border-top:1px solid var(--line);padding:12px 16px;flex-wrap:wrap;min-height:66px}
+.inspect small{margin-top:3px}
+.inspect a{font-size:12px}
+.linkList{gap:6px;flex-wrap:wrap}
+.linkList button{padding:5px 8px;min-height:32px}
+.runLength{align-items:end}
+.runLength input{width:118px;display:block}
+.diagramSheet{width:100%;padding:15px 24px}
+.diagramSheet h3{margin-top:6px}
+.schedule{overflow:auto}
+.schedule td:first-child{white-space:nowrap}
+.schedule button{min-height:27px}
+.buildSettings{overflow:auto}
+.pairedView{display:grid;grid-template-columns:55% 45%}
+.sceneFrame{display:flex;flex-direction:column;border-left:1px solid var(--line)}
+.sceneFrame .scene{flex:1;height:auto;min-height:0;border-radius:0;margin:0}
+.sceneBar{display:flex;gap:5px;padding:8px;align-items:center}
+.assemblyLegend .storage{--wire:#e36456}
+.assemblyLegend .control i{border-top-style:solid}
+.sceneBar select{min-width:0;flex:1;height:36px}
+.sceneFrame small{padding:5px 10px}
+@media(max-width:1120px){
+ .circuitHead,.boardTabs,.boardTools{flex-wrap:wrap}
+ .pairedView{grid-template-columns:1fr}
+ .boardTabs .switch button{padding:0 8px}
+}
+@media(max-width:800px){
+ .circuitEditor{padding:12px}
+ .circuitHead h2{font-size:20px}
+ .boardTabs{margin:10px 0}
+ .boardTabs .switch{width:100%}
+ .boardTabs .switch button{font-size:11px;padding:0 4px}
+ .legend{gap:8px}
+ .legend span{font-size:11px}
+ .boardTools{padding:7px 12px;gap:3px}
+ .boardTools .text{min-height:28px}
+ .boardTools .legend{width:100%}
+ .boardTools .findPart{width:100%;max-width:none;margin-top:6px}
+ .flowWrap{height:340px}
+ .actions{justify-content:space-between}
+ .circuitHead .actions{width:100%}
+ .circuitHead .actions .primary{margin-left:auto}
+ .toolsMount{margin:0}
+ .diagramSheet{padding:12px}
+ .inspect{padding:10px}
+ .sceneFrame{height:420px}
+}
+@media print{
+ .part .case,.part.inverter .case{fill:#f2f6fc;stroke:#344b69}
+ .part .invTop{fill:#234f96}
+ .solar{--wire:#925409}.ac{--wire:#24599b}.storage{--wire:#16624c}.control{--wire:#6d3989}
+ .singleLine{width:100%;margin-top:12px}
+ .conductor{fill:var(--wire)}
+ .schedule{overflow:visible}
+ .sheet .schedule :is(th,td){font-size:11px;padding:5px 4px}
+}

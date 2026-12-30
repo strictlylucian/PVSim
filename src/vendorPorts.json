@@ -1,0 +1,226 @@
+{
+ "multi": {
+  "size": [427.74,486.84,127.13],
+  "ports": {
+   "pv1a": {
+    "point": [26,-241.22,45.8],
+    "face": "-y",
+    "feature": "MC4",
+    "stepName": "MC4part1"
+   },
+   "pv1b": {
+    "point": [53,-243.42,45.8],
+    "face": "-y",
+    "feature": "MC4",
+    "stepName": "MC4part2"
+   },
+   "pv2a": {
+    "point": [26,-241.22,18.8],
+    "face": "-y",
+    "feature": "MC4",
+    "stepName": "MC4part1"
+   },
+   "pv2b": {
+    "point": [53,-243.42,18.8],
+    "face": "-y",
+    "feature": "MC4",
+    "stepName": "MC4part2"
+   },
+   "input": {
+    "point": [90,-241.22,37],
+    "face": "-y",
+    "feature": "gland"
+   },
+   "out2": {
+    "point": [126,-241.22,28],
+    "face": "-y",
+    "feature": "gland"
+   },
+   "out1": {
+    "point": [162,-241.22,37],
+    "face": "-y",
+    "feature": "gland"
+   },
+   "batteryA": {
+    "point": [-152,-205.53,62.43],
+    "face": "-y",
+    "feature": "cover"
+   },
+   "batteryB": {
+    "point": [-112,-205.53,62.43],
+    "face": "-y",
+    "feature": "cover"
+   },
+   "data": {
+    "point": [-65,-214.49,62.43],
+    "face": "-y",
+    "feature": "cover"
+   }
+  }
+ },
+ "battery": {
+  "size": [647.6,238.6,161.53],
+  "ports": {
+   "left": {
+    "point": [-275.25,119.3,26.72],
+    "face": "+y",
+    "feature": "post",
+    "stepName": "JZ-001_2"
+   },
+   "right": {
+    "point": [275.25,119.3,26.78],
+    "face": "+y",
+    "feature": "post",
+    "stepName": "JZ-001_2"
+   },
+   "sense": {
+    "point": [-52.52,113.3,36.54],
+    "face": "+y",
+    "feature": "entry"
+   }
+  }
+ },
+ "gx": {
+  "size": [153.94,95.3,47.87],
+  "ports": {
+   "network": {
+    "point": [45.77,47.02,31.85],
+    "face": "+y",
+    "feature": "jack"
+   },
+   "canA": {
+    "point": [-8.19,47.65,13.11],
+    "face": "+y",
+    "feature": "jack",
+    "stepName": "95501-2881"
+   },
+   "canB": {
+    "point": [7.2,47.65,13.11],
+    "face": "+y",
+    "feature": "jack",
+    "stepName": "95501-2881"
+   }
+  }
+ },
+ "meter": {
+  "size": [71.2,107.5,58.86],
+  "ports": {
+   "network": {
+    "point": [20.78,12.56,58.57],
+    "face": "+z",
+    "feature": "jack"
+   },
+   "ct": {
+    "point": [4.42,-40.9,16.11],
+    "face": "-y",
+    "feature": "entry"
+   }
+  }
+ },
+ "bms": {
+  "size": [184.68,171.62,80.93],
+  "ports": {
+   "can": {
+    "point": [-11.5,-76.62,20.53],
+    "face": "-y",
+    "feature": "jack"
+   },
+   "sensor": {
+    "point": [55.82,-82.97,21.11],
+    "face": "-y",
+    "feature": "jack"
+   },
+   "sensorReturn": {
+    "point": [38.3,-85.27,22.78],
+    "face": "-y",
+    "feature": "jack"
+   },
+   "leftP": {
+    "point": [-81.84,44.83,32.93],
+    "face": "hole",
+    "feature": "bus joint",
+    "stepName": "Lynx Smart BMS - Busbar Positive Left_A_20200227-rev01"
+   },
+   "leftN": {
+    "point": [-81.84,-42.17,32.93],
+    "face": "hole",
+    "feature": "bus joint",
+    "stepName": "Lynx Smart BMS - Busbar Negative_A_20200227-rev01"
+   },
+   "rightP": {
+    "point": [70.7,44.76,31.68],
+    "face": "z",
+    "feature": "bus joint",
+    "stepName": "101006R1_M8 stud"
+   },
+   "rightN": {
+    "point": [70.68,-42.16,31.48],
+    "face": "z",
+    "feature": "bus joint",
+    "stepName": "101006R1_M8 stud"
+   }
+  }
+ },
+ "fuse": {
+  "size": [282.63,168.78,96.5],
+  "ports": {
+   "rightP": {
+    "point": [120.19,48.61,34.86],
+    "face": "z",
+    "feature": "bus joint",
+    "stepName": "high-strength stud_pmm_PEM HFH-M10-30 X--N"
+   },
+   "rightN": {
+    "point": [120.19,-38.39,34.86],
+    "face": "z",
+    "feature": "bus joint",
+    "stepName": "high-strength stud_pmm_PEM HFH-M10-30 X--N"
+   },
+   "leftA": {
+    "point": [-39.81,-83,66],
+    "face": "-y",
+    "feature": "entry"
+   },
+   "leftB": {
+    "point": [-39.81,-83,29],
+    "face": "-y",
+    "feature": "entry"
+   },
+   "rightA": {
+    "point": [76.19,-83,66],
+    "face": "-y",
+    "feature": "entry"
+   },
+   "rightB": {
+    "point": [76.19,-83,29],
+    "face": "-y",
+    "feature": "entry"
+   }
+  }
+ },
+ "bus": {
+  "size": [285.13,168.87,77.5],
+  "ports": {
+   "leftP": {
+    "point": [-132.07,48.39,33],
+    "face": "hole",
+    "feature": "bus joint"
+   },
+   "leftN": {
+    "point": [-132.07,-38.6,33],
+    "face": "hole",
+    "feature": "bus joint"
+   },
+   "outputA": {
+    "point": [-43.46,-83,55],
+    "face": "-y",
+    "feature": "entry"
+   },
+   "outputB": {
+    "point": [-43.79,-83,29],
+    "face": "-y",
+    "feature": "entry"
+   }
+  }
+ }
+}
