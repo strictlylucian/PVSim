@@ -1,0 +1,57 @@
+.proposalSetup{display:grid;gap:6px}
+.proposalSetup .actionRow{background:var(--raised);font-size:13px;border:1px solid var(--line)}
+.proposalSetup .actionRow:hover{border-color:var(--selection)}
+.sales .roofRow strong{line-height:1.45;overflow-wrap:anywhere}
+.sales .roofRow small{font-weight:420}
+.sales .roofRow button:first-child{min-width:0;flex:1}
+.proposalActions,.pitchTools,.optionChoices,.pitchTitle{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pitchTitle,.pitchTools{justify-content:space-between}
+.proposalActions button{padding:0 9px;flex:auto;gap:6px}
+.rateGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:12px}
+.rateGrid label{min-width:0}
+.client.screen{display:grid;gap:var(--gap);grid-template-columns:minmax(0,1fr);width:min(1190px,100%);margin:auto;padding:clamp(18px,2.3vw,36px)}
+.pitchTools:has(.mobilePresent){display:none}
+.proposalMap{isolation:isolate;position:relative;min-height:282px;overflow:hidden;border:1px solid var(--border);border-radius:var(--r-group);background:var(--raised)}
+.proposalMap>.roofSketch{position:absolute;inset:0;padding:52px 10px 10px}
+.photoSwitch,.proposalMap>.icon,.photoError{position:absolute;top:10px;left:10px;background:var(--float);box-shadow:var(--float-shadow);border-radius:var(--r-group)}
+.proposalMap>.icon{right:10px;left:auto;height:42px}
+.photoSwitch .switch{width:214px}
+.photoError{bottom:28px;top:auto;padding:5px 8px;color:var(--warning)}
+.presentation .stage{container-type:inline-size}
+@media screen{
+ .sales .stage{container-type:inline-size}
+ main.presentation{display:block;height:100dvh;overflow:auto}
+ .presentation .client.screen{font-size:15px}
+ .presentation .pitchTools{position:sticky;top:0;background:var(--bg);z-index:2;padding:10px 0}
+ .presentation .proposalMap{min-height:330px}
+}
+@container(max-width:960px){
+ .client.screen{--gap:14px;--inset:15px;font-size:13px}
+ .screen .customerNumbers strong{font-size:1.42em}
+}
+@container(max-width:755px){
+ .client.screen{--gap:12px;--inset:14px;padding:14px}
+ .screen .clientGrid{grid-template-columns:minmax(0,1fr)}
+ .screen .customerNumbers{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .screen .compareRow{grid-template-columns:1fr 1fr}
+ .screen .compareRow strong{grid-column:1/-1}
+ .screen .compareRow b{text-align:left}
+ .screen .proposalTitle h2{font-size:1.55em}
+ .screen .optionChoices button{padding:0 8px}
+}
+@media(max-width:800px){
+ .pitchTools:has(.mobilePresent){display:flex}
+ .mobilePresent{flex:1}
+ .sales aside{order:0}
+ .sales .stage{order:1}
+ .sales footer{display:none}
+ .presentation .pitchTools{position:static}
+}
+@container(max-width:380px){
+ .client.screen{--inset:10px;--gap:10px;font-size:13px;padding:10px}
+ .screen .customerNumbers strong{font-size:1.25em}
+ .screen .yearChart{gap:1px}
+ .screen .yearChart>div{font-size:10px}
+ .screen .proposalActions button{font-size:12px}
+}
+@media(max-width:380px){.rateGrid,.settings .pair{grid-template-columns:1fr}}

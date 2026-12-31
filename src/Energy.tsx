@@ -1,10 +1,10 @@
 import {Button,Select,Label,Section,Link} from './ui'
-import {PlugZap,ArrowUpRight} from 'lucide-react'
+import {DemandSource,DailyCost} from './Bill'
+import {ArrowUpRight} from 'lucide-react'
 import {PanelAlignment} from './PanelAlignment'
 import {Weather} from './SolarResource'
 import type {Sunlight} from './useSunlight'
 export {Weather} from './SolarResource'
-import {quantity} from './devices'
 export {Household} from './Household'
 import {Field,Row,Switch,type Plan} from './shared'
 import {FitCheck} from './FitCheck'
@@ -19,8 +19,8 @@ const pattern={
 export function Needs(props:Plan&{open:()=>void,sunlight:Sunlight}){
  const {p,s,change}=props,unit=profiles[p.region].currency
  return <>
-  <Section><h1>Home energy</h1><p>Choose what you want to run on solar.</p>
-   {quantity(p.devices)>0&&<Button className="secondary full" onClick={props.open}><PlugZap/>Edit devices</Button>}
+  <Section><h1>Home energy</h1><p>{p.annualKwh?'Using '+format(p.annualKwh)+' kWh from the annual bill.':'Choose appliances or use 12 months of billing data.'}</p>
+   <DemandSource {...props}/>
   </Section>
   <Section><h3>Usage pattern</h3>
    <Switch items={['Evenings','Daytime','Balanced']} value={p.load} choose={load=>change({load})}/>
@@ -31,8 +31,8 @@ export function Needs(props:Plan&{open:()=>void,sunlight:Sunlight}){
   <Section><h3>Electricity rates</h3>
    <div className="pair"><Field label="Import / kWh" value={p.price} unit={unit} min={0} max={5} onChange={price=>change({price})}/>
    <Field label="Export / kWh" value={p.feed} unit={unit} min={0} max={5} onChange={feed=>change({feed})}/></div>
-   {!!s.demand&&<><Row label="Yearly cost before solar">{unit}{(s.demand*p.price).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2})}</Row>
-   <small>Annual demand at the import rate, excluding standing charges.</small></>}
+   <DailyCost {...props}/>
+   <small>Use zero for exports without a payment agreement.</small>
   </Section>
   <Weather {...props}/>
  </>

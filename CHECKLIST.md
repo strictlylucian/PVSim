@@ -45,6 +45,15 @@ Review every line between milestones. Checked items represent implementation. Re
 - [ ] Verify BAT-3 M8 part labels against the M10 manual, controller ports, PE bonding, GX supply, distributor RJ10, cable data, parallel path resistance and actual enclosure clearances
 - [ ] Exact protection SKUs, verified fixings, full terminal routing and regional compliance calculations remain engineering work
 
+## Customer proposals
+- [x] Size from 12 months of billed electricity or the saved device list. Keep the standing charge separate from savings and export income.
+- [x] Edit customer, installer, reference, validity, scope and next steps. Support fixed and itemised pricing, extras and discounts.
+- [x] Simulate up to three designs independently, show monthly generation and demand, compare savings and apply a selected configuration with undo.
+- [x] Present the current roof before and after, or use the scaled roof plan. Exclude internal notes and editing controls.
+- [x] Print the selected offer with comparison, or save a standalone offline HTML copy with selectable systems.
+- [x] Reuse installer details and same-region unit rates in new projects without customer details, extras or discounts.
+- [ ] Measured interval usage, variable import and export schedules, finance, equipment replacement and degradation models remain open.
+
 ## Release
 - [x] Browser project library with separate autosaves, duplicate, guarded deletion, stale-save protection and unreadable file recovery
 - [x] Cross-workflow undo and redo, project and export shortcuts and responsive shared navigation

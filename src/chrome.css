@@ -24,14 +24,14 @@
 .export.secondary{min-height:35px;padding:0 12px}
 .skip{position:fixed;top:8px;left:8px;padding:10px;background:var(--raised);border-radius:var(--r);z-index:20;transform:translateY(-150%)}
 .skip:focus{transform:none}
-@media(max-width:1280px){
+@media(max-width:1390px){
  .saveState:not(.warn){display:none}
  .utilities{flex:none;gap:10px}
  .appBar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:9px;padding-inline:14px}
  .brand::after{margin-inline:4px}
  .historyTools .icon:last-child{display:none}
 }
-@media(max-width:1040px){
+@media(max-width:1110px){
  .appBar{display:flex;flex-wrap:wrap;gap:0;padding:0 16px;align-content:center}
  .identity,.utilities{height:53px}
  .appBar nav{order:3;flex:100%;height:48px;justify-content:center;gap:8px}
@@ -54,4 +54,9 @@
 @media(max-width:380px){
  .brand{font-size:0;gap:4px}
  .historyTools .icon{width:34px}
+}
+@media(min-width:1041px) and (max-width:1110px){:root{--top:102px}}
+@media(max-width:390px){
+ .appBar nav button{font-size:10px}
+ .appBar nav button:nth-child(4),.appBar nav button:last-child{flex:1.23}
 }

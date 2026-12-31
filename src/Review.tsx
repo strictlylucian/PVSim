@@ -1,3 +1,4 @@
+import {money,pricing} from './quote'
 import {Button,Label,Input,Section,TextArea,Link} from './ui'
 import {FitCheck} from './FitCheck'
 import {StringView} from './StringView'
@@ -27,7 +28,7 @@ export function saveFile(p:Project,s:Simulation,csv:boolean,layout:Layout){
  download(data,p.name+(csv?'.csv':'.json'),csv?'text/csv':'application/json')
 }
 export function Summary({p,s,change,layout}:Plan){
- const unit=profiles[p.region].currency
+ const quote=pricing(p,s.count),unit=profiles[p.region].currency
  return <>
   <Section><h1>System review</h1><p>{p.name} · {p.region}</p>
   <Row label="Usable roof">{layout.usable.toFixed(1)} m²</Row>
@@ -39,10 +40,10 @@ export function Summary({p,s,change,layout}:Plan){
    <Row label="Surplus">{format(s.sold)} kWh</Row>
    <Row label="Clipping">{format(Math.max(s.clipped,0))} kWh</Row></>:<p className="warn">{s.openRoutes.length?'Complete open circuit links to run the forecast.':'Check devices, sunlight data and electrical limits to run the forecast.'}</p>}</Section>
   <Section><h3>Cost estimate</h3>
-   <div className="print"><Row label="Assumed price">{unit}{format(p.cost)}</Row></div>
-   <Field label="Installed price" unit={unit} min={0} max={500000} value={p.cost} onChange={cost=>change({cost})}/>
-   {s.savings>0&&s.demand>0&&<><Row label="Annual value">{unit}{format(s.savings)}</Row>
-   <Row label="Simple payback">{(p.cost/s.savings).toFixed(1)} years</Row></>}
+   <div className="print"><Row label="Assumed price">{quote.priced?money(p,quote.total,true):"Pending"}</Row></div>
+   {p.proposal?.rates?<Row label="Itemised in Proposal">{quote.priced?money(p,quote.total,true):'Check prices'}</Row>:<Field label="Installed price" unit={unit} min={0} max={500000} value={p.cost} onChange={cost=>change({cost})}/>}
+   {quote.priced&&s.savings>0&&s.demand>0&&<><Row label="Annual value">{unit}{format(s.savings)}</Row>
+   <Row label="Simple payback">{(quote.total/s.savings).toFixed(1)} years</Row></>}
    <small>Assumes all surplus can be sold. Excludes financing, degradation and maintenance.</small>
   </Section>
   <Section><Label>Survey notes<TextArea maxLength={5000} rows={5} value={p.notes} onChange={e=>change({notes:e.target.value})}/></Label><p className="print">{p.notes}</p></Section>
@@ -122,7 +123,7 @@ export function Review(props:Plan&{navigate:Navigate}){
  <h2 className="pageTitle print">Equipment and mounting</h2><h3>Installation assumptions</h3>
  {s.faces.map((f,i)=><p key={i}>Roof {i+1} · {f.pitch}° pitch · {f.azimuth}° azimuth · {f.setback} m setback · {f.count} panels {s.valid&&s.yieldKwh?'· '+format(f.energy)+' kWh/yr':''}</p>)}
  <p>Azimuth clockwise from north · {p.gap} mm between modules. Wall centres at {p.mount.inverter} mm for the inverter and {p.mount.cabinet} mm for the cabinet.</p>
- <p>Demand uses selected device quantities and estimated hours. DC design cell range {p.cold}°C to {p.hot}°C.</p>
+ <p>{p.annualKwh?'Demand uses 12 months of billed electricity.':'Demand uses selected device quantities and estimated hours.'} DC design cell range {p.cold}°C to {p.hot}°C.</p>
  <FitCheck {...props}/>
  <h3>Equipment schedule</h3>
  {materials(p,s).map(([item,n])=><Row key={item} label={String(item)}>× {n}</Row>)}

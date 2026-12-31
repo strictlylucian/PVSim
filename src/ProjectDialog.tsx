@@ -2,6 +2,7 @@ import {useRef,useState} from 'react'
 import {Copy,FilePlus2,FolderOpen,Import,Settings2,Trash2,Check,House} from 'lucide-react'
 import {Button,Input,Form,Label,Select} from './ui'
 import {ProjectList,recordName} from './ProjectList'
+import {installerTemplate} from './proposalSchema'
 import {Modal} from './Modal'
 import {blank,demo,profiles,type Project,type Change} from './project'
 import type {Library,RecordSnapshot,RejectedRecord} from './projectLibrary'
@@ -14,15 +15,25 @@ type Props={
  switchTo:(record:RecordSnapshot)=>void,saveError:string,settings:boolean
 }
 
-function Details({p,save,action}:{p:Project,save:(p:Project)=>void,action:string}){
+function Details({p,save,action,source}:{p:Project,source?:Project,save:(p:Project)=>void,action:string}){
+ const [region,setRegion]=useState(p.region)
+ const template=source?.proposal
+ const reuseRates=source?.region===region&&!!template?.rates
  return <Form className="settings" onSubmit={e=>{
   e.preventDefault()
   const f=new FormData(e.currentTarget)
-  save({...p,name:String(f.get('name')).trim(),region:f.get('region') as Project['region']})
+  const proposal=template&&f.has('reuse')?installerTemplate(template,reuseRates):p.proposal
+  save({...p,name:String(f.get('name')).trim(),region,proposal})
  }}>
   <Label>Project name<Input name="name" defaultValue={p.name} required maxLength={60} pattern=".*\S.*" onFocus={e=>e.target.select()}/></Label>
-  <Label>Region<Select name="region" defaultValue={p.region}>{Object.entries(profiles).map(([k,v])=><option key={k} value={k}>{v.name}</option>)}</Select></Label>
+  <Label>Region<Select name="region" value={region} onChange={e=>setRegion(e.target.value as Project['region'])}>{Object.entries(profiles).map(([k,v])=><option key={k} value={k}>{v.name}</option>)}</Select></Label>
   <small>Region sets the currency and electrical review references. Changing it keeps the amounts as entered.</small>
+  {template&&(template.business||template.contact||reuseRates)&&<>
+   <Label className="check"><Input type="checkbox" name="reuse"/>
+    Use the current installer’s contact details{reuseRates?' and itemised rates':''}
+   </Label>
+   <small>Customer details, site, notes, extras and discounts stay behind. Rates only transfer within the same region.</small>
+  </>}
   <Button className="primary full" type="submit">{action}</Button>
  </Form>
 }
@@ -68,7 +79,7 @@ export function ProjectDialog({p,store,active,change,close,switchTo,settings,sav
      <Button className="secondary" onClick={close}>Done</Button></div>
    </>}
    {mode==='Settings'&&<Details key={mode} p={p} save={v=>{change({name:v.name,region:v.region});close()}} action="Save settings"/>}
-   {mode==='New project'&&<Details key={mode} p={blank} save={create} action="Create project"/>}
+   {mode==='New project'&&<Details key={mode} p={blank} source={p} save={create} action="Create project"/>}
    {mode==='Duplicate'&&<Details key={mode} p={{...p,name:p.name.slice(0,53)+' · Copy'}} save={v=>create({...v,reviewed:[]})} action="Create copy"/>}
    {mode==='Delete project'&&target&&<div className="settings">
     <p>Delete <strong>{recordName(target)}</strong> from this browser? This cannot be undone.</p>

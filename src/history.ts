@@ -2,7 +2,7 @@ import type {Project} from './project'
 import {editGeometry} from './planes'
 import {centerOf,validate} from './geometry'
 
-const layoutInputs=new Set(['module','custom','gap','rowEdge','orientation','pitch','azimuth','setback','roofs','holes','weather','devices','target','mode','count','loss','sections','heights','cold','hot','float'])
+const layoutInputs=new Set(['module','custom','gap','rowEdge','orientation','pitch','azimuth','setback','roofs','holes','weather','devices','annualKwh','target','mode','count','loss','sections','heights','cold','hot','float'])
 export function updateDesign(p:Project,patch:Partial<Project>){
  const keys=Object.keys(patch) as (keyof Project)[]
  if(keys.every(k=>p[k]===patch[k]))return p
@@ -10,7 +10,7 @@ export function updateDesign(p:Project,patch:Partial<Project>){
  if(keys.some(k=>layoutInputs.has(k)))merged.swaps=[]
  const movedOnly=patch.circuit&&patch.circuit.positions!==p.circuit.positions&&keys.length===1
   &&patch.circuit.links===p.circuit.links&&patch.circuit.lengths===p.circuit.lengths&&patch.circuit.auxiliary===p.circuit.auxiliary
- const administrative=keys.every(k=>k==='notes'||k==='name'||k==='reviewed'||k==='cost'||p[k]===patch[k])
+ const administrative=keys.every(k=>k==='notes'||k==='name'||k==='reviewed'||k==='cost'||k==='proposal'||k==='standing'||k==='price'||k==='feed'||p[k]===patch[k])
  if(!administrative&&!movedOnly)merged.reviewed=[]
  if(patch.roofs?.length&&!p.roofs.length&&!patch.center)merged.center=centerOf(patch.roofs[0])
  if(patch.roofs||patch.holes)validate(merged.roofs,merged.holes)

@@ -1,3 +1,4 @@
+import {BillUsage} from './Bill'
 import {useState} from 'react'
 import {ChevronRight,Plus,PlugZap} from 'lucide-react'
 import {Button,Meter} from './ui'
@@ -26,6 +27,7 @@ function DemandRow({usage,yearly,edit}:{usage:Usage,yearly:boolean,edit:()=>void
 export function Household({p,s,open,change}:Plan&{open:()=>void}){
  const [period,choose]=useState<'Daily'|'Yearly'>('Yearly')
  const [item,edit]=useState<Device|null>(null)
+ if(p.annualKwh)return <BillUsage {...{p,s}}/>
  const {rows,summary,total}=consumption(p.devices)
  function apply(devices:Device[]){
   if(!sameDevices(p.devices,devices))change({devices})

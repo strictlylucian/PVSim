@@ -1,11 +1,11 @@
-import {House,PanelsTopLeft,Workflow,ClipboardCheck,ChevronDown,ArrowRight,ArrowLeft,Download,Map,FileJson,Printer,Table2,Check,Undo2,Redo2,AlertTriangle,X,Settings2} from 'lucide-react'
+import {Presentation,House,PanelsTopLeft,Workflow,ClipboardCheck,ChevronDown,ArrowRight,ArrowLeft,Download,Map,FileJson,Printer,Table2,Check,Undo2,Redo2,AlertTriangle,X,Settings2} from 'lucide-react'
 import {Button,Link} from './ui'
 import {IconButton,type Plan} from './shared'
 import {Modal} from './Modal'
 import {saveFile} from './Review'
 import type {Actions} from './useDesign'
 
-const steps=[['Roof',Map],['Home',House],['Panels',PanelsTopLeft],['Electrical',Workflow],['Review',ClipboardCheck]] as const
+const steps=[['Roof',Map],['Home',House],['Panels',PanelsTopLeft],['Electrical',Workflow],['Review',ClipboardCheck],['Proposal',Presentation]] as const
 type Nav={step:number,navigate:(i:number)=>void,exportProject:()=>void}
 type HeaderProps=Nav&Actions&{project:string,projects:()=>void,settings:()=>void,unsaved:boolean}
 export function Header({project,projects,settings,step,navigate,exportProject,undo,redo,unsaved}:HeaderProps){
@@ -34,8 +34,8 @@ export function Header({project,projects,settings,step,navigate,exportProject,un
 export function WorkflowFooter({step,navigate,exportProject}:Nav){
  return <footer>
   {step>0&&<IconButton name="Previous step" click={()=>navigate(step-1)}><ArrowLeft/></IconButton>}
-  <Button className="primary" onClick={()=>step<4?navigate(step+1):exportProject()}>
-   {['Continue to home','Continue to panels','Configure electrical','Review system','Export project'][step]}{step===4?<Download/>:<ArrowRight/>}
+  <Button className="primary" onClick={()=>step<5?navigate(step+1):exportProject()}>
+   {['Continue to home','Continue to panels','Configure electrical','Review system','Create proposal','Export project'][step]}{step===5?<Download/>:<ArrowRight/>}
   </Button>
  </footer>
 }
@@ -45,8 +45,9 @@ export function Notice({message,close,retry}:{message:string,close?:()=>void,ret
   {close&&<IconButton name="Dismiss" click={close}><X/></IconButton>}
  </div>
 }
-export function ExportDialog({p,s,layout,print,close}:Plan&{print:()=>void,close:()=>void}){
+export function ExportDialog({p,s,layout,print,close,proposal}:Plan&{print:()=>void,close:()=>void,proposal:()=>void}){
  const options=[
+  {title:'Customer proposal',hint:'Present, compare options or save a customer copy',icon:Presentation,action:proposal},
   {title:'Editable project',hint:'JSON · Resume work on another device',icon:FileJson,action:()=>saveFile(p,s,false,layout)},
   {title:'Equipment and circuits',hint:'CSV · Materials, wiring and checks',icon:Table2,action:()=>saveFile(p,s,true,layout)},
   {title:'Design report',hint:'Print or save as PDF',icon:Printer,action:print}
@@ -54,7 +55,7 @@ export function ExportDialog({p,s,layout,print,close}:Plan&{print:()=>void,close
  return <Modal title="Export project" close={close}>
   <div className="exports">
    <small>{p.name} · {p.region}</small>
-   {options.map(({icon:I,title,hint,action})=><Button key={title} className="actionRow" onClick={action}><I/><span>{title}<small>{hint}</small></span>{I!==Printer&&<Download/>}</Button>)}
+   {options.map(({icon:I,title,hint,action})=><Button key={title} className="actionRow" onClick={action}><I/><span>{title}<small>{hint}</small></span>{I!==Printer&&I!==Presentation&&<Download/>}</Button>)}
    <small>Project files and reports can include location data. Check the contents before sharing.</small>
   </div>
  </Modal>

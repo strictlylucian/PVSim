@@ -1,7 +1,7 @@
 import {useEffect,useState} from 'react'
 import type {Circuit} from './circuit'
 
-const steps=['roof','home','panels','circuit','review']
+const steps=['roof','home','panels','circuit','review','proposal']
 const pages:Record<string,string>={circuit:'Graph',split:'Split',strings:'Strings',schedule:'Schedule',checks:'Checks'}
 function initialView(){
  const params=new URLSearchParams(location.search),name=params.get('view')??'roof'

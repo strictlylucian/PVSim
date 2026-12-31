@@ -1,3 +1,4 @@
+import {proposalSchema} from './proposalSchema'
 import {automatic,circuitSchema} from './circuitState'
 import {z} from 'zod'
 import {catalog,appliance,annual} from './devices'
@@ -21,6 +22,7 @@ const rowEdge=n(0,100).int().optional()
 const plane=z.object({rowEdge,pitch:n(0,70),azimuth:n(0,360),setback:n(.05,5),weather:resource})
 export type Plane=z.infer<typeof plane>
 export const projectSchema=z.object({
+ proposal:proposalSchema.optional(),annualKwh:n(1,1000000).optional(),standing:n(0,20).optional(),
  version:z.literal(1),circuit:circuitSchema,name:z.string().trim().min(1).max(60),region:z.enum(Object.keys(profiles) as (keyof typeof profiles)[]),site:z.string().max(500),center:point,
  roofs:z.array(ring).max(8),rowEdge,holes:z.array(ring).max(40),pitch:n(0,70),azimuth:n(0,360),setback:n(.05,5),
  devices:z.array(appliance).refine(items=>items.every(d=>catalog.some(c=>c.id===d.id)||d.id.startsWith('custom-'))&&new Set(items.map(d=>d.id)).size===items.length),target:n(1,200),price:n(0,5),feed:n(0,5),cost:n(0,500000),
@@ -50,10 +52,10 @@ export const demo:Project={
  module:'Vertex S+ · 440 W',custom:modules['Vertex S+ · 440 W'],orientation:'Auto',gap:20,mode:'Demand',count:10,
  weather:{key:weatherKey(site),hours:sun},cold:-10,hot:70,float:54,split:null,batteries:2,mount:{inverter:1180,cabinet:1200,controller:'Wall'},slots:12,swaps:[],positions:{},reviewed:[],notes:''
 }
-export const blank:Project={...demo,devices:catalog.map(d=>({...d,qty:0})),name:'New project',region:'UK',site:'London, United Kingdom',center:[51.5074,-.1278],roofs:[],holes:[],heights:[],weather:null}
+export const blank:Project={...demo,cost:0,devices:catalog.map(d=>({...d,qty:0})),name:'New project',region:'UK',site:'London, United Kingdom',center:[51.5074,-.1278],roofs:[],holes:[],heights:[],weather:null}
 export const pv=(p:Project)=>p.module==='Custom'?p.custom:modules[p.module]
 export const format=(value:number)=>Math.round(value).toLocaleString('en-GB')
-export const loadTotal=(p:Project)=>annual(p.devices)
+export const loadTotal=(p:Project)=>p.annualKwh??annual(p.devices)
 export const archiveURL=(p:Project)=>'https://archive-api.open-meteo.com/v1/archive?'+new URLSearchParams({
  latitude:String(p.center[0]),longitude:String(p.center[1]),start_date:'2024-01-01',end_date:'2024-12-31',
  hourly:'global_tilted_irradiance,direct_normal_irradiance',tilt:String(p.pitch),azimuth:String(p.azimuth-180)

@@ -98,7 +98,10 @@ export function drawOverlay(map:L.Map,plan:Plan,ed:Editor,showPanels:boolean,lab
   L.polyline(line,{color:'#ffcf90',weight:2.5,dashArray:'8 4',interactive:false}).addTo(layer)
  }
  p.holes.forEach((r,i)=>outline(r,i,true))
- if(showPanels){
+ if(showPanels)drawModules(layer,s,layout)
+ return ()=>{layer.remove()}
+}
+export function drawModules(layer:L.LayerGroup,s:Plan['s'],layout:Plan['layout']){
   const lines:Point[][]=[]
   const faces=layout.parts.flatMap((part,i)=>part.panels.map(()=>i))
   s.indices.forEach(index=>{
@@ -110,6 +113,4 @@ export function drawOverlay(map:L.Map,plan:Plan,ed:Editor,showPanels:boolean,lab
    for(const t of across?short:long)lines.push([blend(a,d,t),blend(b,c,t)])
   })
   L.polyline(lines,{weight:.65,color:'#789ac4',opacity:.8,interactive:false}).addTo(layer)
- }
- return ()=>{layer.remove()}
 }

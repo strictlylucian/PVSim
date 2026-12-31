@@ -50,8 +50,9 @@ export function useDesign(initial:Project,report:(message:string)=>void,reset:()
  return {p,change,actions,applySunlight}
 }
 export type Actions=ReturnType<typeof useDesign>['actions']
-export function useShortcuts(actions:Actions,projects:()=>void,exportProject:()=>void){
+export function useShortcuts(actions:Actions,projects:()=>void,exportProject:()=>void,disabled=false){
  useEffect(()=>{
+  if(disabled)return
   function shortcut(e:KeyboardEvent){
    if(e.defaultPrevented||e.isComposing||e.altKey||!(e.ctrlKey||e.metaKey)||document.querySelector('dialog[open]'))return
    const key=e.key.toLowerCase()
@@ -69,5 +70,5 @@ export function useShortcuts(actions:Actions,projects:()=>void,exportProject:()=
   }
   window.addEventListener('keydown',shortcut)
   return ()=>window.removeEventListener('keydown',shortcut)
- },[actions,projects,exportProject])
+ },[actions,projects,exportProject,disabled])
 }

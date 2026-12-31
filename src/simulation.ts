@@ -36,6 +36,7 @@ export function simulate(p:Project,layout:Layout|number){
  const valid=arrayValid&&!openRoutes.length
  checks.push([openRoutes.length?openRoutes.length+' open circuit links · forecast paused':'All planned circuit links present',!openRoutes.length,3])
  const monthly:number[]=Array(12).fill(0)
+ const months=Array.from({length:12},()=>({load:0,used:0,sold:0}))
  let energy=0,used=0,sold=0,soc=0,clipped=0,shaded=0
  if(yieldKwh&&valid){
   const result=production(p,layout,plan)
@@ -51,7 +52,8 @@ export function simulate(p:Project,layout:Layout|number){
    const hour=(i+Math.round(p.center[1]/15)+24)%24
    const load=weights[hour]/total*demand/366
    energy+=produced
-   monthly[new Date(Date.UTC(2024,0,1,i)).getUTCMonth()]+=produced
+   const month=new Date(Date.UTC(2024,0,1,i)).getUTCMonth()
+   monthly[month]+=produced
    const direct=Math.min(load,produced)
    const charge=Math.min(produced-direct,(p.batteries*5.12*.8-soc)/.95,4)
    soc+=charge*.95
@@ -59,6 +61,9 @@ export function simulate(p:Project,layout:Layout|number){
    soc-=discharge/.95
    used+=direct+discharge
    sold+=produced-direct-charge
+   months[month].load+=load
+   months[month].used+=direct+discharge
+   months[month].sold+=produced-direct-charge
   })
  }
  const meets=goal>0&&energy>=goal
@@ -66,6 +71,6 @@ export function simulate(p:Project,layout:Layout|number){
   goal&&valid&&yieldKwh?'Forecast is '+Math.ceil(goal-energy).toLocaleString('en-GB')+' kWh below the annual target':'Complete the forecast to compare annual demand'
  checks.push([targetCheck,meets,demand?2:1])
  const savings=used*p.price+sold*p.feed
- return {arrayValid,circuit,openRoutes,coherent,indices,faces,shaded,minimum,maximum,demand,required,requested,count,power,strings,checks,valid,monthly,energy,used,sold,savings,clipped,yieldKwh}
+ return {capacity,arrayValid,circuit,openRoutes,coherent,indices,faces,shaded,minimum,maximum,demand,required,requested,count,power,strings,checks,valid,monthly,months,energy,used,sold,savings,clipped,yieldKwh}
 }
 export type Simulation=ReturnType<typeof simulate>

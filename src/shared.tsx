@@ -23,7 +23,7 @@ export function Field({label,value,onChange,unit,min,max,step='any',icon}:{label
  {issue&&<small id={message} role="status" className="warn">{issue}</small>}</Label>
 }
 export function Switch<T extends string>({value,items,choose}:{value:T,items:T[],choose:(value:T)=>void}){
- return <div className="switch">{items.map(x=><Button key={x} aria-pressed={value===x} onClick={()=>choose(x)}>{x}</Button>)}</div>
+ return <div className="switch">{items.map(x=><Button type="button" key={x} aria-pressed={value===x} onClick={()=>choose(x)}>{x}</Button>)}</div>
 }
 export function IconButton({name,children,click,active,disabled,title=name}:{name:string,title?:string,children:ReactNode,click:()=>void,active?:boolean,disabled?:boolean}){
  return <Button type="button" className="icon" aria-label={name} title={title} aria-pressed={active} disabled={disabled} onClick={click}>{children}</Button>
