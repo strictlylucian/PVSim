@@ -2,6 +2,7 @@
 Review every line between milestones. Checked items represent implementation. Record verification in the ledger.
 
 ## Site
+- [x] Preview site changes, cancel a pending search, undo vertices and display live draft measurements
 - [x] OpenStreetMap street layer with attribution, satellite layer, geolocation, address and coordinates
 - [x] User-initiated OSM detection by address and by two-corner box. Verify mapped building against roof planes.
 - [x] Draw, edit, undo, measure, exclude obstructions and apply setbacks
@@ -12,6 +13,7 @@ Review every line between milestones. Checked items represent implementation. Re
 - [ ] Image segmentation, external trees, neighbouring roofs, cross-face shadows and module mismatch remain open
 
 ## Energy and array
+- [x] Rank daily and annual consumption, edit custom devices, cancel sunlight requests and suggest counts within screened limits
 - [x] Device picker with accessible quantity controls, use estimates and custom appliances
 - [x] Device-led demand without asking for total wattage, daily pattern, solar target and tariffs
 - [x] Module class, adjustable specifications, automatic sizing and manual panel count
@@ -19,6 +21,8 @@ Review every line between milestones. Checked items represent implementation. Re
 - [x] Use separate sunlight series, report output per face and screen mixed tracker directions, including manual swaps
 
 ## Electrical
+- [x] Keep selection between graph, split, DIN and 3D workspaces, support same-width swaps and full-screen inspection
+- [x] Search and filter connections, locate open links and keep direct busbar joints out of cable measurements
 - [x] Extensible UK and European review profiles and linked sources
 - [x] Automatic and manual series split, cold Voc, float headroom, operating range and current checks
 - [x] Wall and floor equipment plus DIN position control, protection allowances, selectable battery and cabinet
@@ -37,6 +41,9 @@ Review every line between milestones. Checked items represent implementation. Re
 - [ ] Exact protection SKUs, verified fixings, full terminal routing and regional compliance calculations remain engineering work
 
 ## Release
+- [x] Browser project library with separate autosaves, duplicate, guarded deletion, stale-save protection and unreadable file recovery
+- [x] Cross-workflow undo and redo, project and export shortcuts and responsive shared navigation
+- [x] Review by overview, outstanding checks, equipment or wiring with full unfiltered print output
 - [x] Check text contrast and consistent corner radii against the shared theme in automated tests
 - [x] Local save, import/export, materials, print report and review notes
 - [x] Reusable components only, dark DESIGN.md, UI check, no inline style

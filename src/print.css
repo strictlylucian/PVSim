@@ -5,7 +5,7 @@
   --ink:#17212a;--muted:#344450;--accent:#234f96;--success:#156044;--warning:#964b00;
   font-size:12px
  }
- header,aside,footer,button,.toast,.screen,.print section label,.chain{display:none!important}
+ header,aside,footer,.skip,button,.toast,.screen,.print section label,.chain{display:none!important}
  .print,main,.stage{display:block;height:auto;overflow:visible}
  .sheet{padding:0;margin:0;width:100%}
  .sheet .row,.sheet .check{padding:5px 0;font-size:12px}
@@ -20,7 +20,7 @@
  .sheet h3{font-size:15px;margin:16px 0 6px}
  .sheet section{padding:6px 0;border:0}
  .sheet section>*{margin-top:3px}
- .sheet td,.sheet th{font-size:12px;padding:6px}
+ .sheet td,.sheet th{font-size:12px;padding:4px 6px}
  .sheet .check input{appearance:none;border:1px solid #7288a8;width:14px;height:14px;border-radius:2px;margin:0}
  .sheet .check input:checked{background:var(--accent)}
  .print p{white-space:pre-wrap}

@@ -46,13 +46,14 @@ export function editGeometry(p:Project,patch:Partial<Project>):Project{
  return next
 }
 
-export async function loadFaces(p:Project){
+export async function loadFaces(p:Project,signal?:AbortSignal){
  const results=new Map<string,Plane['weather']>()
  const planes=[primary(p),...p.sections.map(primary)]
  for(const face of planes){
+  signal?.throwIfAborted()
   const input={...p,...face}
   const id=weatherKey(input)
-  if(!results.has(id))results.set(id,await getWeather(input))
+  if(!results.has(id))results.set(id,await getWeather(input,signal))
   face.weather=results.get(id)!
  }
  return {weather:planes[0].weather,sections:planes.slice(1)}

@@ -1,31 +1,37 @@
 import {booleanPointInPolygon,polygon} from '@turf/turf'
 import L from 'leaflet'
 import {location,type Point} from './project'
+import {coordinateSearch,coordinatePair} from './roofDraft'
 import {centerOf} from './geometry'
 export type Place={display_name:string,lat:string,lon:string,addresstype?:string}
 let last=0
-export async function search(query:string){
- const coords=query.match(/^\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*$/)
- if(coords&&Math.abs(+coords[1])<=84&&Math.abs(+coords[2])<=180)return [{display_name:query,lat:coords[1],lon:coords[2]}]
+export async function search(query:string,signal:AbortSignal):Promise<Place[]>{
+ const coords=coordinateSearch(query)
+ if(coords)return [{display_name:query,lat:String(coords[0]),lon:String(coords[1])}]
  if(Date.now()-last<1100)throw Error('Please wait a second before searching again.')
  last=Date.now()
  const base=import.meta.env.VITE_GEOCODER??'https://nominatim.openstreetmap.org/search'
- const r=await fetch(base+'?'+new URLSearchParams({q:query,format:'jsonv2',limit:'5'}),{signal:AbortSignal.timeout(15000)})
+ const r=await fetch(base+'?'+new URLSearchParams({q:query.trim(),format:'jsonv2',limit:'5'}),{signal:AbortSignal.any([signal,AbortSignal.timeout(15000)])})
  if(!r.ok)throw Error('Address search failed ('+r.status+'). Try coordinates.')
  const results:Place[]=await r.json()
  if(!results.length)throw Error('No matches. Try a postcode or latitude, longitude.')
- return results
+ return results.map(result=>{
+  coordinatePair(result.lat+','+result.lon)
+  if(!result.display_name||result.display_name.length>500)throw Error('Invalid result from the address provider.')
+  return result
+ })
 }
-export async function detect(pt:Point,other?:Point){
+export async function detect(pt:Point,signal:AbortSignal,other?:Point){
  if(other&&L.latLng(pt).distanceTo(other)>160)throw Error('Draw a smaller search box, under 160 m across.')
  const center=other?centerOf([pt,other]):pt
  const box=L.latLngBounds(pt,other??pt)
  const filter=other?[box.getSouth(),box.getWest(),box.getNorth(),box.getEast()].join(','):'around:32,'+pt.join(',')
  const query='[out:json][timeout:12];way["building"]('+filter+');out geom;'
- const req=await fetch('https://overpass-api.de/api/interpreter?'+new URLSearchParams({data:query}),{signal:AbortSignal.timeout(18000)})
+ const req=await fetch('https://overpass-api.de/api/interpreter?'+new URLSearchParams({data:query}),{signal:AbortSignal.any([signal,AbortSignal.timeout(18000)])})
  if(!req.ok)throw Error('OSM buildings unavailable ('+req.status+'). Try drawing by hand.')
- const {elements}=await req.json()
- const rings:Point[][]=elements.map((e:{geometry:{lat:number,lon:number}[]})=>e.geometry.map(v=>[v.lat,v.lon as number]))
+ const {elements,remark}=await req.json()
+ if(remark||!Array.isArray(elements))throw Error('Building search was interrupted. Try a smaller area.')
+ const rings:Point[][]=elements.map((e:{geometry:{lat:number,lon:number}[]})=>e.geometry.map((v):Point=>[v.lat,v.lon]))
    .filter((r:Point[])=>r.length>3&&String(r[0])===String(r.at(-1))).map((r:Point[])=>r.slice(0,-1))
    .filter((r:Point[])=>!other||box.contains(centerOf(r))||booleanPointInPolygon(center,polygon([[...r,r[0]]])))
  if(!rings.length)throw Error('No mapped building here. Draw the roof or try a different box.')

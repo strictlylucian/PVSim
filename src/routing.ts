@@ -1,3 +1,4 @@
+import {isBusbarJoint} from './circuitMeasures'
 import {planner} from './routePlan'
 import {arrayRoutes,acRoutes} from './powerRoutes'
 import {storageRoutes,dataRoutes} from './serviceRoutes'
@@ -10,7 +11,7 @@ export function routeCabinet(f:Frame,c:Circuit){
  acRoutes(f,offer)
  arrayRoutes(f,offer)
  dataRoutes(f,offer)
- const joints=c.routes.filter(r=>r.linked&&['BAT-2','BAT-3'].includes(r.id))
+ const joints=c.routes.filter(r=>r.linked&&isBusbarJoint(r))
  return {wires,issues,joints}
 }
 export type Routing=ReturnType<typeof routeCabinet>

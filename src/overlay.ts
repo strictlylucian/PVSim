@@ -18,6 +18,7 @@ export function drawOverlay(map:L.Map,plan:Plan,ed:Editor,showPanels:boolean,lab
   L.polygon(r,{color:'#0a1a2c',weight:selected?4.5:3,opacity:.65,fill:false,interactive:false}).addTo(layer)
   const path=L.polygon(r,{color:hole?'#ffb971':selected||showPanels?stroke:'#ccd9e6',weight:hole?2:selected?2.5:1.8,fillColor:hole?'#ed7439':stroke,
    fillOpacity:hole?.34:showPanels?.09:selected?.16:.04,interactive:editing,bubblingMouseEvents:false}).addTo(layer)
+  if(hole&&labels&&!showPanels)tag(centerOf(r),String(idx+1),'hole-tag')
   if(!hole)path.on('click',()=>ed.select(idx))
   if(selected&&!showPanels&&labels){
    const {local}=projection(atFace(p,idx),r)
@@ -48,8 +49,8 @@ export function drawOverlay(map:L.Map,plan:Plan,ed:Editor,showPanels:boolean,lab
    marker.on('dragend',()=>{const next=moved();marker.setLatLng(pt);path.setLatLngs(r);update(next)})
    marker.on('contextmenu',()=>{if(r.length>3)update(r.filter((_,j)=>j!==i))})
    const next=r[(i+1)%r.length]
-   if(!hole&&map.latLngToContainerPoint(pt).distanceTo(map.latLngToContainerPoint(next))>65){
-    L.marker(blend(pt,next,.5),{icon:L.divIcon({className:'midpoint',iconSize:[9,9]}),title:'Insert corner'}).addTo(layer)
+   if(map.latLngToContainerPoint(pt).distanceTo(map.latLngToContainerPoint(next))>65){
+    L.marker(blend(pt,next,.5),{icon:L.divIcon({className:'midpoint',iconSize:[9,9]}),title:'Insert corner on '+(hole?'obstruction ':'roof ')+(idx+1)}).addTo(layer)
      .on('click',()=>update([...r.slice(0,i+1),blend(pt,next,.5),...r.slice(i+1)]))
    }
   })

@@ -1,5 +1,6 @@
-.mapwrap{isolation:isolate;position:relative;min-height:0;background:#292e31}
-.map{position:absolute;inset:0;z-index:0;background:transparent;font-family:inherit}
+.mapwrap{isolation:isolate;position:relative;min-height:0;background:var(--raised);overflow:hidden}
+.map{position:absolute;inset:0;z-index:0;background:transparent;font-family:inherit;overflow:hidden}
+.map:focus-visible{outline-offset:-2px}
 .map .aerial{filter:contrast(1.13) saturate(1.12) brightness(.86)}
 .map.drawing{cursor:crosshair}
 .map .leaflet-control-scale{margin:0 0 18px 23px}
@@ -8,6 +9,9 @@
 .map .leaflet-control-attribution a{color:white}
 .map .vertex,.map .midpoint{background:white;border:2px solid var(--panel-line);border-radius:50%;box-shadow:0 1px 4px #0009}
 .map .vertex.small{border-color:var(--warning)}
+.map .vertex:before,.map .midpoint:before{content:'';position:absolute;inset:-6px;border-radius:50%}
+.map .guide-label{background:var(--float);color:var(--ink);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--float-shadow);padding:5px 9px;font-size:12px}
+.map .guide-label:before{display:none}
 .map .midpoint{background:#ffffffbb;border:1px solid white}
 .map .tag>div{width:max-content;transform:translate(-50%,-50%);font-size:12px;font-weight:570;color:white;padding:4px 8px;border-radius:var(--r-tight);box-shadow:0 2px 6px #0003;background:#11151ae6}
 .map .tag>.area-tag{font-size:14px;font-weight:570;padding:7px 12px;border-radius:var(--r-group);background:var(--float)}
@@ -15,10 +19,20 @@
 .mapbar,.hint,.controls,.layers,.metrics,.tileerror{position:absolute}
 .mapbar,.hint{display:flex;align-items:center;gap:3px;padding:5px}
 .mapbar{top:22px;left:23px}
-.mapbar .icon{width:37px;height:37px;color:#e1e4e8}
+.mapbar .icon{width:37px;height:37px;color:var(--label)}
 .mapbar .icon[aria-pressed=true]{color:var(--accent);background:var(--tint);box-shadow:inset 0 0 0 1px var(--selection)}
-.mapbar i{height:22px;border-right:1px solid var(--border);margin:0 5px}
-.layers{right:22px;top:22px}
+.mapbar button:nth-child(3),.mapbar button:nth-child(6){margin-left:10px;position:relative}
+.mapbar button:nth-child(3):before,.mapbar button:nth-child(6):before{content:'';height:20px;border-left:1px solid var(--border);position:absolute;left:-7px}
+.map .tag{pointer-events:none}
+.map .tag>.hole-tag{background:var(--float);color:var(--warning);font-size:11px;padding:1px 5px}
+.siteSearch .location{margin:0}
+.siteResults{margin-top:8px;border-radius:var(--r);border:1px solid var(--border);background:var(--raised);padding:4px}
+.siteResults .sectionTitle{padding-left:8px}
+.siteResults .siteMatch{width:100%;display:block;text-align:left;overflow-wrap:anywhere;padding:9px;font-size:13px;line-height:1.45}
+.siteResults .siteMatch+.siteMatch{border-top:1px solid var(--border)}
+.siteResults>small{padding:5px 9px;font-size:11px}
+.siteSearch .settings h3{overflow-wrap:anywhere}
+.layers{right:22px;top:22px;z-index:2}
 .layers>button{padding:0 15px;height:46px;font-size:13px}
 .layers .popup{position:absolute;right:0;top:52px;min-width:175px;padding:7px;z-index:3}
 .popup button{width:100%;justify-content:space-between;font-size:13px}
@@ -29,15 +43,18 @@
 .compass{width:46px;height:46px;border-radius:50%;display:grid;gap:0;font-size:10px;font-weight:670;padding:4px;justify-items:center}
 .compass span{width:15px;height:20px;display:block;background:linear-gradient(90deg,var(--accent) 50%,var(--selection) 50%);clip-path:polygon(50% 0,100% 100%,50% 76%,0 100%)}
 .hint,.tileerror{top:86px;left:23px;padding-left:15px;font-size:13px}
-.hint .primary{min-height:34px;margin-left:8px}
+.hint .primary{min-height:34px;margin-left:5px}
+.hint span{line-height:1.35}
+.hint .icon{width:34px;height:34px}
+.hint span+.icon{margin-left:3px}
 .tileerror{top:145px}
 .metrics{left:50%;bottom:32px;transform:translateX(-50%);display:flex;align-items:center;padding:15px 0;white-space:nowrap;max-width:96%;background:var(--float)}
 .metrics>div{display:flex;align-items:center;padding:0 clamp(18px,2vw,36px);gap:14px}
 .metrics>div+div{border-left:1px solid #ffffff2b}
 .metrics svg.lucide{color:var(--accent);height:21px;width:21px;stroke-width:1.65}
 .metrics b{display:block;font-size:21px;letter-spacing:-.022em;font-weight:590}
-.metrics span{font-size:13px;color:#d0d5dd;font-weight:450;letter-spacing:0}
-.metrics small{font-weight:480;font-size:12px;color:#c0c5ce}
+.metrics span{font-size:13px;color:var(--label);font-weight:450;letter-spacing:0}
+.metrics small{font-weight:480;font-size:12px;color:var(--muted)}
 @media(max-width:1160px){
  .metrics>div{padding:0 16px;gap:10px}
  .metrics svg.lucide{width:18px}
@@ -54,18 +71,26 @@
  .metrics b{font-size:17px}.metrics small,.metrics span{font-size:11px}
  .map .leaflet-control-scale{margin:0 0 3px 6px}
  .map .leaflet-control-attribution{font-size:8px}
- .hint{left:9px;top:65px;max-width:90%}
+ .hint{left:9px;top:65px;max-width:calc(100% - 65px);padding-left:9px;font-size:12px}
+ .hint .primary{margin:0;padding-inline:8px}
+ .hint .icon{width:31px}
+ .controls{top:51%;gap:7px}
+ .compass{display:none}
  .map .tag>.area-tag{font-size:12px}
 }
 @media(max-width:560px){
- .mapbar .icon{width:31px;height:34px}
+ .mapbar .icon{width:clamp(32px,9.8vw,40px);height:36px}
+ .mapbar button:nth-child(3):before,.mapbar button:nth-child(6):before{left:-5px}
  .mapbar{gap:0;padding:3px}
  .layers>button{font-size:0;gap:0;height:42px;padding:0 10px}
  .layers svg:last-child{display:none}
- .metrics>div{padding:0 10px}
+ .metrics>div{padding:0 clamp(5px,2.6vw,14px)}
+ .metrics>div b{font-size:clamp(14px,4.2vw,17px)}
+ .metrics{max-width:calc(100% - 12px)}
+ .metrics b span{font-size:10px}
  .controls .icon{width:32px;height:32px}
  .compass{height:39px;width:39px}
  .controls{gap:6px;top:48%}
- .map .edge-tag{display:none}
+ .map .edge-tag,.map .hole-tag{display:none}
 }
 .popup small{padding:7px 9px;white-space:normal;max-width:203px}

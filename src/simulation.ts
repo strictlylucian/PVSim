@@ -20,21 +20,21 @@ export function simulate(p:Project,layout:Layout|number){
   hot:size*hotVoc,
   hotVmp:size*hotVmp,power:size*module.watts/1000
  }))
- const checks:[string,boolean][]=[
-  ['One series string per active MPPT, all panels assigned',count>0&&a>0&&b>=0],
-  ['Cold Voc below '+limit.toFixed(0)+' V (10% headroom and float limit)',count>0&&strings.every(s=>s.cold<limit)],
-  ['Hot Voc ≥ 120 V start, estimated hot Vmp ≥ 65 V',count>0&&strings.every(s=>s.hot>=120&&s.hotVmp>=65)],
-  ['STC Imp ≤ 12 A and Isc ≤ 16 A per tracker',module.imp<=12&&module.isc<=16&&module.imp<module.isc&&module.vmp<module.voc],
-  ['Within 3 kW per tracker without STC clipping',strings.every(s=>s.power<=3)],
-  [requested>capacity?'Only '+capacity+' of '+requested+' requested panels fit within setbacks':requested?'Requested layout fits within setbacks':'Select panels to check fit',requested>0&&requested<=capacity],
-  ['Hourly irradiance matches the site and tilt',!!yieldKwh],
-  ['Each tracker serves a single pitch and direction',count>0&&coherent]
+ const checks:[label:string,pass:boolean,step:1|2|3][]=[
+  ['One series string per active MPPT, all panels assigned',count>0&&a>0&&b>=0,count?3:2],
+  ['Cold Voc below '+limit.toFixed(0)+' V (10% headroom and float limit)',count>0&&strings.every(s=>s.cold<limit),3],
+  ['Hot Voc ≥ 120 V start, estimated hot Vmp ≥ 65 V',count>0&&strings.every(s=>s.hot>=120&&s.hotVmp>=65),3],
+  ['STC Imp ≤ 12 A and Isc ≤ 16 A per tracker',module.imp<=12&&module.isc<=16&&module.imp<module.isc&&module.vmp<module.voc,2],
+  ['Within 3 kW per tracker without STC clipping',count>0&&strings.every(s=>s.power<=3),3],
+  [requested>capacity?'Only '+capacity+' of '+requested+' requested panels fit within setbacks':requested?'Requested layout fits within setbacks':'Select panels to check fit',requested>0&&requested<=capacity,2],
+  ['Hourly irradiance matches the site and tilt',!!yieldKwh,2],
+  ['Each tracker serves a single pitch and direction',count>0&&coherent,3]
  ]
  const circuit=buildCircuit(strings,p.batteries,p.circuit)
  const openRoutes=circuit.routes.filter(r=>!r.linked)
  const arrayValid=coherent&&checks.slice(0,4).every(c=>c[1])
  const valid=arrayValid&&!openRoutes.length
- checks.push([openRoutes.length?openRoutes.length+' open circuit links · forecast paused':'All planned circuit links present',!openRoutes.length])
+ checks.push([openRoutes.length?openRoutes.length+' open circuit links · forecast paused':'All planned circuit links present',!openRoutes.length,3])
  const monthly:number[]=Array(12).fill(0)
  let energy=0,used=0,sold=0,soc=0,clipped=0,shaded=0
  if(yieldKwh&&valid){
@@ -64,7 +64,7 @@ export function simulate(p:Project,layout:Layout|number){
  const meets=goal>0&&energy>=goal
  const targetCheck=meets?'Forecast meets the annual energy target':
   goal&&valid&&yieldKwh?'Forecast is '+Math.ceil(goal-energy).toLocaleString('en-GB')+' kWh below the annual target':'Complete the forecast to compare annual demand'
- checks.push([targetCheck,meets])
+ checks.push([targetCheck,meets,demand?2:1])
  const savings=used*p.price+sold*p.feed
  return {arrayValid,circuit,openRoutes,coherent,indices,faces,shaded,minimum,maximum,demand,required,requested,count,power,strings,checks,valid,monthly,energy,used,sold,savings,clipped,yieldKwh}
 }

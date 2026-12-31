@@ -1,9 +1,26 @@
 import {RoutingChecks} from './RouteDetails'
 import {Button,Select,Label,Section,Link} from './ui'
-import {cabinet,fitsRail,manufacturer,manual} from './electrical'
+import {placementOptions} from './railMoves'
+import {cabinet,manufacturer,manual,type Device} from './electrical'
 import models from './models.json'
 import {Field,Row,Switch,type Plan} from './shared'
 export type ElectricalProps=Plan&{tab:string,view:(v:string)=>void}
+function RailSlot({p,change,report,rail,d}:Pick<Plan,'p'|'change'|'report'>&{rail:Device[],d:Device}){
+ const choices=placementOptions(p,rail,d)
+ const current=d.pos-d.zone*p.slots+1
+ return <Label className="slot">{d.id} · {d.name}
+  <Select value={current} onChange={e=>{
+   const chosen=choices[Number(e.target.value)-1]
+   if(!chosen?.allowed)return report('Choose a free slot, swap matching devices or optimise the layout.')
+   change({positions:chosen.positions})
+  }}>
+   {!choices[current-1]&&<option value={current} disabled>Conflict</option>}
+   {choices.map(({slot,allowed,swap})=><option key={slot} value={slot} disabled={!allowed}>
+    {slot}{swap&&allowed?' · Swap '+swap:''}
+   </option>)}
+  </Select>
+ </Label>
+}
 export function Electrical({p,s,change,tab,view,report}:ElectricalProps){
  const rail=cabinet(p,s)
  return <>
@@ -25,12 +42,15 @@ export function Electrical({p,s,change,tab,view,report}:ElectricalProps){
   </Section></>:
  tab==='Cabinet'?<><Section><h3>DIN rail positions</h3>
   <Label>Ways per row<Select value={p.slots} onChange={e=>change({slots:Number(e.target.value) as 12|18|24,positions:{}})}>{[12,18,24].map(x=><option key={x} disabled={x===12&&p.circuit.auxiliary}>{x}</option>)}</Select></Label>
-  <p>Choose the first slot on each row. Allow space for wiring and separation.</p>
-  {rail.map(d=><Label className="slot" key={d.id}>{d.id} · {d.name}<Select value={d.pos%p.slots+1} onChange={e=>{
-   const next=d.zone*p.slots+Number(e.target.value)-1
-   if(!fitsRail(p,rail.map(v=>v.id===d.id?{...v,pos:next}:v)))return report('Slots occupied. Choose a free position or a wider enclosure.')
-   change({positions:{...p.positions,[d.id]:next}})
-  }}>{Array.from({length:p.slots-d.width+1},(_,i)=><option key={i}>{i+1}</option>)}</Select></Label>)}
+  <p>Select the first slot or swap devices of the same width. Resizing the cabinet resets both rows.</p>
+  {['AC row','PV DC row'].map((label,zone)=>{
+   const group=rail.filter(d=>d.zone===zone).sort((a,b)=>a.pos-b.pos)
+   const used=group.reduce((n,d)=>n+d.width,0)
+   return <div className="railSlots" key={label}>
+    <Row label={label}>{used} of {p.slots} ways</Row>
+    {group.map(d=><RailSlot key={d.id} {...{p,change,report,rail,d}}/>)}
+   </div>
+  })}
   <Button className="secondary full" onClick={()=>change({positions:{}})}>Optimise DIN layout</Button></Section><RoutingChecks p={p} s={s}/></>:
   <>
   <Section><h3>Mounting layout</h3>

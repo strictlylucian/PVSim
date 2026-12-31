@@ -1,0 +1,57 @@
+.appBar,.brand,.identity,.utilities,.appBar nav,.saveState,.historyTools{display:flex;align-items:center}
+.appBar{position:relative;height:var(--top);z-index:4;padding-inline:var(--pad) 20px;border-bottom:1px solid var(--line);background:var(--surface);gap:18px;justify-content:space-between}
+.identity{min-width:0;flex:1}
+.brand{font-size:19px;letter-spacing:-.045em;font-weight:675;gap:8px}
+.brand img{object-fit:contain}
+.brand::after{content:"";width:1px;height:20px;background:var(--border);margin-inline:10px}
+.project{min-width:0;padding-inline:8px;font-size:13px;font-weight:550;gap:8px}
+.project span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.project svg.lucide{color:var(--muted);width:15px}
+.appBar nav{height:100%;gap:4px}
+.appBar nav button{position:relative;font-size:13px;color:var(--muted);font-weight:510;padding-inline:clamp(9px,1vw,17px);gap:8px}
+.appBar nav svg.lucide{width:17px;height:17px}
+.appBar nav button[aria-current]{color:var(--ink);background:var(--tint)}
+.appBar nav button[aria-current] svg{color:var(--accent)}
+.appBar nav button[aria-current]::after{position:absolute;content:"";height:2px;bottom:calc((36px - var(--top))/2);inset-inline:4px;background:var(--accent)}
+.utilities{flex:1;justify-content:flex-end;gap:14px}
+.saveState{font-size:12px;gap:5px;color:var(--muted);white-space:nowrap}
+.saveState svg.lucide{height:15px;width:15px;color:var(--success)}
+.saveState.warn svg.lucide{color:var(--warning)}
+.historyTools{gap:1px}
+.historyTools .icon{width:33px;height:34px;min-height:34px}
+.historyTools .icon svg{width:17px}
+.historyTools .icon:last-child{margin-left:6px}
+.export.secondary{min-height:35px;padding:0 12px}
+.skip{position:fixed;top:8px;left:8px;padding:10px;background:var(--raised);border-radius:var(--r);z-index:20;transform:translateY(-150%)}
+.skip:focus{transform:none}
+@media(max-width:1280px){
+ .saveState:not(.warn){display:none}
+ .utilities{flex:none;gap:10px}
+ .appBar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:9px;padding-inline:14px}
+ .brand::after{margin-inline:4px}
+ .historyTools .icon:last-child{display:none}
+}
+@media(max-width:1040px){
+ .appBar{display:flex;flex-wrap:wrap;gap:0;padding:0 16px;align-content:center}
+ .identity,.utilities{height:53px}
+ .appBar nav{order:3;flex:100%;height:48px;justify-content:center;gap:8px}
+ .appBar nav button[aria-current]::after{bottom:-6px}
+ .saveState:not(.warn){display:flex}
+}
+@media(max-width:670px){
+ .appBar{padding:0 10px}
+ .appBar nav{justify-content:space-between;gap:1px}
+ .appBar nav button{height:44px;gap:3px;flex:1;flex-direction:column;font-size:11px;padding:0}
+ .appBar nav button[aria-current]::after{bottom:-2px}
+ .brand{font-size:17px;gap:5px}
+ .brand img{width:24px}
+ .brand::after{margin-inline:3px}
+ .project{padding:0 4px;font-size:12px;gap:3px}
+ .saveState,.saveState:not(.warn),.export span{display:none}
+ .utilities{gap:5px}
+ .utilities .icon,.export.secondary{width:38px;height:40px;padding:0}
+}
+@media(max-width:380px){
+ .brand{font-size:0;gap:4px}
+ .historyTools .icon{width:34px}
+}

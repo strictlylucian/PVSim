@@ -1,89 +1,119 @@
-import {useState,useEffect,lazy,Suspense} from 'react'
-import {Redo2,Undo2,Workflow,Link2,TriangleAlert} from 'lucide-react'
+import {useState,useEffect,lazy,Suspense,useRef} from 'react'
+import {Workflow,Link2,TriangleAlert,Expand,Shrink,ArrowRight} from 'lucide-react'
 import type {ElectricalProps} from './ElectricalPanel'
 import {IconButton,Switch} from './shared'
 import {Button,Select} from './ui'
 import {Legend} from './SingleLine'
 import {FlowGraph} from './FlowGraph'
-const Scene=lazy(()=>import('./Scene'))
 import {useRouting} from './useRouting'
 import {RouteInspector} from './RouteInspector'
 import {BuildCircuit} from './BuildCircuit'
-import {RouteSchedule} from './RouteSchedule'
+import {ScheduleEditor} from './RouteSchedule'
 import {StringView} from './StringView'
 import {Checks} from './Review'
+import {RoutingChecks} from './RouteDetails'
 import {cabinet,fitsRail} from './electrical'
+import {nextOpen,noFilters} from './circuitMeasures'
+import type {Circuit} from './circuit'
+import type {EditorState} from './useWorkspace'
 
-type Props=ElectricalProps&{undo?:()=>void,redo?:()=>void}
+const Scene=lazy(()=>import('./Scene'))
+const views=['Graph','Split','3D view','Strings','Schedule','Checks']
+
+function Locator({c,selected,locate}:{c:Circuit,selected:string,locate:(id:string)=>void}){
+ return <Select className="findPart" aria-label="Locate device or link" value={selected} onChange={e=>locate(e.target.value)}>
+  <option value="">Find device or link</option>
+  <optgroup label="Devices">{c.parts.map(v=><option key={v.id} value={v.id}>{v.id} · {v.name}</option>)}</optgroup>
+  <optgroup label="Links">{c.routes.map(r=><option key={r.id} value={r.id}>{r.id} · {r.start} → {r.end}{!r.linked?' · Open':''}</option>)}</optgroup>
+ </Select>
+}
+
+type Props=ElectricalProps&EditorState&{undo?:()=>void,redo?:()=>void}
 export function CircuitEditor(props:Props){
- const {p,s,change,report,undo,redo}=props
- const [page,show]=useState(()=>new URLSearchParams(location.search).get('view')==='split'?'Split':'Graph'),[selected,pick]=useState<string>(()=>{
-  const requested=new URLSearchParams(location.search).get('link')
-  return s.circuit.routes.find(r=>r.id===requested)?.id??''
- })
+ const {p,s,change,report,view}=props
+ const {page,show,selected,pick}=props
  const [locate,focus]=useState(selected?1:0)
+ const [camera,aim]=useState(locate)
  const [building,build]=useState(false)
+ const [filter,update]=useState(noFilters)
  const [tools,toolbar]=useState<HTMLDivElement|null>(null)
- const full=props.tab==='3D view'
+ const board=useRef<HTMLDivElement>(null)
+ const [fullScreen,expand]=useState(false)
+ const full=props.tab==='3D view',active=full?'3D view':page
+ const display=full||active==='Graph'||active==='Split'
  const c=s.circuit,open=s.openRoutes.length,total=c.routes.length
  const {plan}=useRouting(p,s)
  const railOK=fitsRail(p,cabinet(p,s))
- const clear=()=>{pick('');report('');focus(v=>v+1)}
- const events={selected,pick,clear}
+ const next=nextOpen(c,selected)
+ // Keep the view being edited at its current zoom. Reframe only its peer.
+ const fromGraph=(id:string)=>{pick(id);aim(v=>v+1)}
+ const fromModel=(id:string)=>{pick(id);focus(v=>v+1)}
+ const find=(id:string)=>{fromGraph(id);focus(v=>v+1)}
+ const clear=()=>{find('');report('')}
  useEffect(()=>{
-  if(selected&&![...c.parts,...c.routes].some(v=>v.id===selected))pick('')
- },[c,selected])
- function navigate(value:string){
-  show(value);report('')
+  const sync=()=>expand(document.fullscreenElement===board.current&&!!board.current)
+  document.addEventListener('fullscreenchange',sync)
+  return ()=>document.removeEventListener('fullscreenchange',sync)
+ },[])
+ async function toggleFullScreen(){
+  try{
+   if(fullScreen)await document.exitFullscreen()
+   else await board.current!.requestFullscreen()
+  }catch(error){report('Cannot change full screen. '+String(error))}
  }
- const measured=c.routes.filter(r=>r.linked&&r.length)
- return <div className="circuitEditor" onKeyDown={e=>{if(e.key==='Escape'&&!building)clear()}}>
+ function navigate(value:string){
+  if(value!=='3D view')show(value)
+  if(value==='Split'&&full)focus(v=>v+1)
+  if((value==='3D view')!==full)view(full?'Circuit':'3D view')
+  report('')
+ }
+ function inspect(id:string){
+  if(!display)navigate('Graph')
+  find(id)
+ }
+ return <div className="circuitEditor" onKeyDown={e=>{
+  if(e.key==='Escape'&&!building&&!fullScreen&&!(e.target instanceof HTMLInputElement))clear()
+ }}>
   <div className="circuitHead">
-   <div><h2>{full?'3D assembly':'Circuit workspace'}</h2><small>230 V · 50 Hz · Single phase · {s.power.toFixed(2)} kWp</small></div>
-   <div className="actions">
-    <IconButton name="Undo" click={()=>{clear();undo?.()}} disabled={!undo}><Undo2/></IconButton>
-    <IconButton name="Redo" click={()=>{clear();redo?.()}} disabled={!redo}><Redo2/></IconButton>
-    <Button className="primary" onClick={()=>build(true)}><Workflow/>Build circuit</Button>
-   </div>
+   <div><h2>Circuit workspace</h2><small>{s.power.toFixed(2)} kWp · 230 V · 50 Hz · Single phase</small></div>
+   <Button className="primary" onClick={()=>build(true)}><Workflow/>Build circuit</Button>
   </div>
-  {!full&&<div className="boardTabs">
-   <Switch items={['Graph','Split','Strings','Schedule','Checks']} value={page} choose={navigate}/>
+  <div className="boardTabs">
+   <Switch items={views} value={active} choose={navigate}/>
    <small role="status" className={open?'warn':''}><Link2/>{total-open} / {total} linked</small>
+  </div>
+  {!railOK&&<div className="issue warn"><TriangleAlert/>Overlapping devices or insufficient rail space.
+   <Button className="text" onClick={()=>view('Cabinet')}>Check positions</Button></div>}
+  {!s.arrayValid&&<div className="issue warn"><TriangleAlert/>Review panel count, string assignment and inverter limits.
+   {active!=='Checks'&&<Button className="text" onClick={()=>navigate('Checks')}>View checks</Button>}</div>}
+  {!!open&&<div className="issue warn"><TriangleAlert/>{open} open {open===1?'link':'links'} · Forecast paused
+   {next&&<Button className="text" onClick={()=>inspect(next.id)}>Next open link<ArrowRight/></Button>}
+   <Button className="text" onClick={()=>{clear();change({circuit:{...p.circuit,links:null}})}}>Connect all</Button>
   </div>}
-  {(!railOK||!s.arrayValid||!!open)&&<div className="issue warn"><TriangleAlert/>
-   {!railOK?'Cabinet slots overlap or exceed row capacity. Auto-arrange the rails. ':''}
-   {!s.arrayValid?'Check panel count, string assignment and inverter limits. ':''}
-   {!!open&&<>{open} open links. Forecast paused. <Button className="text" onClick={()=>{clear();change({circuit:{...p.circuit,links:null}})}}>Connect all</Button></>}
+  {railOK&&!full&&active!=='Checks'&&plan.issues.length>0&&<div className="issue warn">
+   <TriangleAlert/>{plan.issues.length} routing {plan.issues.length===1?'conflict':'conflicts'}
+   <Button className="text" onClick={()=>navigate('Checks')}>View checks</Button>
+   <Button className="text" onClick={()=>view('Cabinet')}>Check positions</Button>
   </div>}
-  {railOK&&plan.issues.map(i=><div className="issue warn" key={i.id}><TriangleAlert/>{i.id} · {i.reason}
-   <Button className="text" onClick={()=>props.view('Cabinet')}>Check positions</Button></div>)}
-  {(full||page==='Graph'||page==='Split')&&<div className="board">
-   <div className={full?"boardTools assemblyLegend":"boardTools"}>
+  {display&&<div className="board" ref={board}>
+   <div className={full?'boardTools assemblyLegend':'boardTools'}>
+    <Locator c={c} selected={selected} locate={find}/>
     <Legend/>
-    <Select className="findPart" aria-label="Locate device or link" value={selected}
-     onChange={e=>{pick(e.target.value);focus(v=>v+1)}}>
-     <option value="">Find device or link</option>
-     <optgroup label="Devices">{c.parts.map(v=><option key={v.id} value={v.id}>{v.id} · {v.name}</option>)}</optgroup>
-     <optgroup label="Links">{c.routes.map(r=><option key={r.id} value={r.id}>{r.id} · {r.start} → {r.end}{!r.linked?' · Open':''}</option>)}</optgroup>
-    </Select>
     {!full&&<div ref={toolbar} className="toolsMount"/>}
-    <Button className="text" onClick={()=>{show('Graph');props.view(full?'Circuit':'3D view')}}>{full?'View graph':'View in 3D'}</Button>
+    {document.fullscreenEnabled&&<IconButton name={fullScreen?'Exit full screen':'Full screen'} click={toggleFullScreen}>{fullScreen?<Shrink/>:<Expand/>}</IconButton>}
    </div>
-   <div className={!full&&page==='Split'?'pairedView':'oneView'}>
-    {!full&&<FlowGraph locate={locate} tools={tools} c={c} selected={selected} select={pick} save={circuit=>change({circuit})} report={report}/>}
-    {railOK&&plan.issues.map(i=><div className="issue warn" key={i.id}><TriangleAlert/>{i.id} · {i.reason}
-   <Button className="text" onClick={()=>props.view('Cabinet')}>Check positions</Button></div>)}
-  {(full||page==='Split')&&<Suspense fallback={<p>Loading 3D…</p>}><Scene {...props} locate={locate} selected={selected} select={id=>{pick(id);if(page==='Split')focus(v=>v+1)}}/></Suspense>}
+   <div className={active==='Split'?'pairedView':'oneView'}>
+    {!full&&<FlowGraph locate={locate} tools={tools} c={c} selected={selected} select={fromGraph} save={circuit=>change({circuit})} report={report}/>}
+    {(full||active==='Split')&&<Suspense fallback={<p>Loading 3D…</p>}><Scene {...props} locate={camera} selected={selected} select={fromModel}/></Suspense>}
    </div>
-   <RouteInspector {...props} events={events}/>
+   <RouteInspector {...props} events={{selected,pick:find,clear}}/>
   </div>}
-  {!full&&page==='Strings'&&<div className="sheet diagramSheet"><StringView {...props}/></div>}
-  {!full&&page==='Schedule'&&<div className="sheet diagramSheet">
-   <h3>Connection schedule</h3>
-   <p>Select a link to edit its one-way route length. {measured.length} measured · {measured.reduce((n,r)=>n+r.length!,0).toFixed(2)} m recorded. Runs exclude conductor counts and slack.</p>
-   <RouteSchedule c={c} select={r=>{show('Graph');pick(r.id);focus(v=>v+1)}}/>
+  {active==='Strings'&&<div className="sheet diagramSheet"><StringView {...props}/></div>}
+  {active==='Schedule'&&<ScheduleEditor {...props} events={{selected,pick,clear}} filter={filter} update={update} jump={target=>{navigate(target);find(selected)}}/>}
+  {active==='Checks'&&<div className="sheet diagramSheet electricalChecks">
+   <div><h3>Array and system</h3><Checks s={s}/></div>
+   <RoutingChecks p={p} s={s}/>
   </div>}
-  {!full&&page==='Checks'&&<div className="sheet diagramSheet"><Checks s={s}/></div>}
-  {building&&<BuildCircuit {...props} close={()=>{build(false);clear();navigate('Graph')}}/>}
+  {building&&<BuildCircuit {...props} change={patch=>{clear();navigate('Graph');change(patch)}} close={()=>build(false)}/>}
  </div>
 }

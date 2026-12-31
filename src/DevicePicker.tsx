@@ -1,51 +1,84 @@
-import {Button,Label,Input,Form} from './ui'
-import {useState} from 'react'
-import {Refrigerator,WashingMachine,Heater,Shirt,CookingPot,Coffee,Tv,Lightbulb,Laptop,Monitor,Wifi,Smartphone,Droplets,Snowflake,CarFront,Fan,Gamepad2,Plug,Search,Minus,Plus,Check,ChevronDown,SlidersHorizontal,type LucideIcon} from 'lucide-react'
-import {annual,daily,quantity,appliance,type Device} from './devices'
-import {Field,IconButton,type Plan} from './shared'
+import {useRef,useState} from 'react'
+import {Button,Input} from './ui'
+import {Check,Plus,Minus,Search,ListFilter,ChevronRight,Undo2} from 'lucide-react'
+import {type Device} from './devices'
+import {IconButton,type Plan} from './shared'
 import {Modal} from './Modal'
-import {format} from './project'
-const icons:Record<string,LucideIcon>={fridge:Refrigerator,washer:WashingMachine,dryer:Shirt,dish:Droplets,oven:CookingPot,kettle:Coffee,tv:Tv,bulb:Lightbulb,laptop:Laptop,pc:Monitor,wifi:Wifi,phone:Smartphone,water:Heater,ac:Snowflake,car:CarFront,heat:Heater,fan:Fan,game:Gamepad2}
-export function DeviceIcon({id}:{id:string}){
- const Icon=id.startsWith('custom-')?Plug:icons[id]
- return <Icon/>
-}
-export function Devices({p,change,close}:Plan&{close:()=>void}){
- const [items,set]=useState(p.devices),[q,query]=useState(''),[active,only]=useState(false)
- const [edit,expand]=useState(''),[custom,create]=useState(false)
- function patch(id:string,updates:Partial<Device>){set(items.map(x=>x.id===id?{...x,...updates}:x))}
- const list=items.filter(d=>(!active||d.qty>0)&&d.name.toLowerCase().includes(q.toLowerCase()))
- return <Modal title="What do you want to power?" close={close} wide>
-  <p>Choose devices and quantities. Open a device to adjust its estimated daily use.</p>
-  <div className="deviceTools"><span className="input"><Search/><Input type="search" aria-label="Search devices" placeholder="Search" value={q} onChange={e=>query(e.target.value)}/></span>
-   <Button className="secondary" aria-pressed={active} onClick={()=>only(!active)}><SlidersHorizontal/>Selected</Button>
-   <Button className="secondary" onClick={()=>create(!custom)}><Plus/>Custom</Button></div>
-  {custom&&<Form className="custom" onSubmit={e=>{
-   e.preventDefault()
-   const f=new FormData(e.currentTarget)
-   const d=appliance.parse({id:'custom-'+crypto.randomUUID(),name:f.get('name'),watts:Number(f.get('power')),hours:Number(f.get('hours')),qty:1})
-   set([d,...items]);query('');create(false)
-  }}>
-  <Label>Device name<Input autoFocus required name="name" maxLength={45} pattern=".*\S.*"/></Label>
-  <Label>Power (W)<Input required type="number" min={1} max={50000} name="power"/></Label>
-  <Label>Hours / day<Input required type="number" step=".01" min=".01" max={24} name="hours"/></Label>
-  <Button className="primary">Add</Button></Form>}
-  <div className="devices">
-   {list.map(d=><div key={d.id} className={d.qty?'device selected':'device'}>
-    <div className="deviceMain">
-    <Button aria-expanded={edit===d.id} onClick={()=>expand(edit===d.id?'':d.id)}><DeviceIcon id={d.id}/>
-      <span>{d.name}<small>{d.watts} W · {d.hours} h/day</small></span><ChevronDown size={14}/></Button>
-    <div className="stepper"><IconButton name={'Remove one '+d.name} disabled={!d.qty} click={()=>patch(d.id,{qty:d.qty-1})}><Minus/></IconButton>
-    <b>{d.qty}</b><IconButton name={'Add one '+d.name} disabled={d.qty>=99} click={()=>patch(d.id,{qty:d.qty+1})}><Plus/></IconButton></div>
-    </div>
-    {edit===d.id&&<div className="pair"><Field label="Power per device" value={d.watts} min={1} max={50000} unit="W" onChange={watts=>patch(d.id,{watts})}/>
-     <Field label="Hours per day" value={d.hours} min={.01} max={24} unit="h" onChange={hours=>patch(d.id,{hours})}/>
-     <small>{daily(d).toFixed(2)} kWh/day</small>{d.id.startsWith('custom-')&&<Button onClick={()=>set(items.filter(i=>i!==d))}>Delete device</Button>}</div>}
-   </div>)}
-   {!list.length&&<p>No matching devices.</p>}
+import {ApplianceEditor,ApplianceName} from './Appliance'
+import {consumption,findDevices,kwh,replaceDevice,sameDevices} from './energyModel'
+import './energy.css'
+export {DeviceIcon} from './Appliance'
+
+function DeviceCard({device:d,update,edit}:{device:Device,update:(d:Device)=>void,edit:()=>void}){
+ return <div className={d.qty?'pickerItem chosen':'pickerItem'}>
+  <Button type="button" className="pickerDetails" aria-label={'Edit '+d.name} onClick={edit}>
+   <ApplianceName device={d}/><ChevronRight/>
+  </Button>
+  <div className="qtyControl" role="group" aria-label={d.name+' quantity'}>
+   <IconButton name={'Remove one '+d.name} disabled={!d.qty} click={()=>update({...d,qty:d.qty-1})}><Minus/></IconButton>
+   <strong>{d.qty}</strong>
+   <IconButton name={'Add one '+d.name} disabled={d.qty>=99} click={()=>update({...d,qty:d.qty+1})}><Plus/></IconButton>
   </div>
-  <div className="dialogFoot"><div aria-live="polite"><strong>{format(annual(items))} kWh/year</strong><small>{quantity(items)} devices · {(annual(items)/365).toFixed(1)} kWh/day</small></div>
-  <Button onClick={()=>set(items.map(d=>({...d,qty:0})))}>Clear all</Button>
-  <Button className="primary" disabled={!quantity(items)} onClick={()=>{change({devices:items});close()}}><Check/>Use devices</Button></div>
+ </div>
+}
+
+export function Devices({p,change,close}:Plan&{close:()=>void}){
+ const [items,set]=useState(p.devices),[query,search]=useState(''),[selected,filter]=useState(false)
+ const [editor,edit]=useState<Device|'new'|null>(null)
+ const [cleared,remember]=useState<Device[]|null>(null)
+ const grid=useRef<HTMLDivElement>(null),trigger=useRef<HTMLElement|null>(null)
+ const {rows,summary,total}=consumption(items)
+ const list=findDevices(items,query,selected)
+ function update(next:Device[]){
+  set(next)
+  remember(null)
+ }
+ function begin(d:Device|'new'){
+  trigger.current=document.activeElement instanceof HTMLElement?document.activeElement:null
+  edit(d)
+ }
+ function finish(){
+  edit(null)
+  requestAnimationFrame(()=>{
+   if(trigger.current?.isConnected)trigger.current.focus()
+   else grid.current?.focus()
+  })
+ }
+ function resetFilters(){
+  filter(false)
+  search('')
+ }
+ return <Modal title={editor?editor==='new'?'Custom device':'Edit device':'What do you want to power?'} close={close} wide={!editor}>
+  <div hidden={!!editor} className="pickerBody">
+   <p>Choose quantities or open a device to adjust power and daily use.</p>
+   <div className="pickerTools">
+    <span className="input"><Search/><Input type="search" aria-label="Search devices" placeholder="Search devices" value={query} onChange={e=>search(e.target.value)}/></span>
+    <Button className="secondary" aria-pressed={selected} onClick={()=>filter(!selected)}><ListFilter/>Selected ({rows.length})</Button>
+    <Button className="secondary" onClick={()=>begin('new')}><Plus/>Custom</Button>
+   </div>
+   <div className="pickerList" ref={grid} tabIndex={-1}>
+    {list.map(d=><DeviceCard key={d.id} device={d} edit={()=>begin(d)} update={next=>update(replaceDevice(items,next))}/>)}
+    {!list.length&&<div className="pickerEmpty" role="status">
+     <p>{selected&&!rows.length?'No devices selected.':'No matching devices.'}</p>
+     <Button className="text" onClick={resetFilters}>Show all devices</Button>
+    </div>}
+   </div>
+   <div className="dialogFoot pickerFoot">
+    <div aria-live="polite"><strong>{kwh(total)} kWh/year</strong><small>{summary} · {kwh(total/365)} kWh/day</small></div>
+    {cleared?<Button className="text" onClick={()=>update(cleared)}><Undo2/>Undo clear</Button>:
+     <Button className="text" disabled={!rows.length} onClick={()=>{remember(items);set(items.map(d=>({...d,qty:0})))}}>Clear all</Button>}
+    <Button className="primary" onClick={()=>{
+     if(!sameDevices(p.devices,items))change({devices:items})
+     close()
+    }}><Check/>{rows.length?'Use devices':'Save selection'}</Button>
+   </div>
+  </div>
+  {editor&&<ApplianceEditor item={editor==='new'?null:editor} cancel={finish}
+   save={d=>{
+    update(replaceDevice(items,d))
+    if(editor==='new'||query){search('');grid.current?.scrollTo(0,0)}
+    finish()
+   }}
+   remove={id=>{update(items.filter(d=>d.id!==id));finish()}}/>}
  </Modal>
 }

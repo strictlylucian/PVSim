@@ -6,6 +6,7 @@ export type Part={id:string,name:string,detail:string,kind:Icon,family:Family,x:
 export type XY=[number,number]
 export type Route={id:RouteId,from:string,to:string,start:string,end:string,family:Family,role:string,points:XY[],linked:boolean,length?:number}
 export type Circuit={parts:Part[],routes:Route[],state:CircuitState}
+export const isBusbarJoint=(r:Pick<Route,'id'>)=>r.id==='BAT-2'||r.id==='BAT-3'
 export const families={solar:'Solar DC',ac:'AC',storage:'Battery DC',control:'Control'}
 
 // One logical route per line. Coordinates are schematic anchors, never physical terminals.
@@ -15,7 +16,7 @@ export function buildCircuit(strings:Simulation['strings'],bank:number,state:Cir
   parts.push({id,name,detail,kind,family,x,y,w,h})
  }
  function wire(id:RouteId,from:string,to:string,family:Family,role:string,points:XY[],start=from,end=to){
-  routes.push({id,from,to,start,end,family,role,points,linked:state.links===null||state.links.includes(id),length:state.lengths[id]})
+  routes.push({id,from,to,start,end,family,role,points,linked:state.links===null||state.links.includes(id),length:isBusbarJoint({id})?undefined:state.lengths[id]})
  }
  part('INV','Multi RS Solar','Victron · 2 MPPT','inverter','ac',500,210,208,340)
  strings.forEach(({label,size,power},i)=>{

@@ -55,8 +55,9 @@ export const archiveURL=(p:Project)=>'https://archive-api.open-meteo.com/v1/arch
  latitude:String(p.center[0]),longitude:String(p.center[1]),start_date:'2024-01-01',end_date:'2024-12-31',
  hourly:'global_tilted_irradiance,direct_normal_irradiance',tilt:String(p.pitch),azimuth:String(p.azimuth-180)
 })
-export async function getWeather(p:Project){
- const r=await fetch(archiveURL(p),{signal:AbortSignal.timeout(25000)})
+export async function getWeather(p:Project,cancel?:AbortSignal){
+ const timeout=AbortSignal.timeout(25000)
+ const r=await fetch(archiveURL(p),{signal:cancel?AbortSignal.any([cancel,timeout]):timeout})
  if(!r.ok)throw Error('Open-Meteo returned '+r.status+'. Check coverage and try again.')
  const data=(await r.json()).hourly
  const hours=hourly.parse(data.global_tilted_irradiance)

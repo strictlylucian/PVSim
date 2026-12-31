@@ -1,4 +1,4 @@
-import {readFileSync} from 'node:fs'
+import {readFileSync,readdirSync} from 'node:fs'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 
@@ -25,9 +25,9 @@ test('text, actions and selection indicators maintain contrast across dark surfa
  for(const action of ['action','action-hover'])contrast('on-action',action,4.5)
 })
 test('shared screen styles use the radius scale except circles and square edges',()=>{
- for(const file of ['map','dialog','style','stage']){
-  const source=readFileSync('src/'+file+'.css','utf8')
+ for(const file of readdirSync('src').filter(f=>f.endsWith('.css')&&f!=='print.css')){
+  const source=readFileSync('src/'+file,'utf8')
   for(const [,value] of source.matchAll(/border-radius:([^;}]+)/g))
-   assert.match(value,/^(0|50%|var\(--r(-tight|-group|-dialog)?\))$/)
+   for(const radius of value.split(/\s+/))assert.match(radius,/^(0|50%|var\(--r(-tight|-group|-dialog)?\))$/,file+' '+value)
  }
 })

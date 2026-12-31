@@ -53,17 +53,23 @@ function Canvas({locate,tools,c,selected,select,save,report}:Props){
   ariaLabel:r.id+' · '+r.start+' to '+r.end+(r.linked?'':' · Open'),
   className:['graphEdge',r.family,r.linked?'':'open',active.has(r.id)?'highlight':focused?'quiet':''].join(' ')
  }))
- const fit=()=>fitView({padding:{top:'32px',bottom:'48px',left:'24px',right:'40px'},maxZoom:1.45})
+ const fit=()=>fitView(controls)
  useEffect(()=>{
-  const observer=new ResizeObserver(()=>{void fit()})
+  let frame=0
+  const observer=new ResizeObserver(()=>{
+   cancelAnimationFrame(frame)
+   frame=requestAnimationFrame(()=>{void (latest.current.selected?latest.current.locatePart():fit())})
+  })
   observer.observe(wrap.current!)
-  return ()=>observer.disconnect()
+  return ()=>{observer.disconnect();cancelAnimationFrame(frame)}
  },[c.parts.length,fitView])
  function locatePart(){
   if(!selected)return fit()
   const single=nodes.some(n=>n.id===selected)
   return fitView({nodes:nodes.filter(n=>single?n.id===selected:active.has(n.id)),padding:'52px',maxZoom:1.65})
  }
+ const latest=useRef({selected,locatePart})
+ latest.current={selected,locatePart}
  useEffect(()=>{
   if(!locate)return
   const frame=requestAnimationFrame(()=>void locatePart())
@@ -100,7 +106,7 @@ function Canvas({locate,tools,c,selected,select,save,report}:Props){
    <IconButton name="Zoom in" click={()=>void zoomIn()}><Plus/></IconButton>
    <IconButton name="Fit graph" click={()=>void fit()}><Maximize/></IconButton>
    <IconButton name="Locate selection" disabled={!focused} click={()=>void locatePart()}><LocateFixed/></IconButton>
-   <IconButton name="Reset node positions" click={()=>{save({...c.state,positions:{}});requestAnimationFrame(fit)}}><LayoutGrid/></IconButton>
+   <IconButton name="Reset node positions" disabled={!Object.keys(c.state.positions??{}).length} click={()=>{save({...c.state,positions:{}});requestAnimationFrame(fit)}}><LayoutGrid/></IconButton>
   </div>,tools)}
   {pair&&<small className="connectHint" role="status">Match the highlighted ports · {pair}</small>}
  </div>

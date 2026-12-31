@@ -1,18 +1,23 @@
-.circuitEditor{max-width:1650px;margin:auto;padding:clamp(16px,2vw,32px)}
-.circuitHead,.boardTabs,.boardTools,.inspect,.legend,.legend span,.actions,.issue,.boardTabs small,.linkList,.runLength{display:flex;align-items:center;gap:10px}
-.circuitHead,.boardTabs,.boardTools,.inspect{justify-content:space-between}
+.railSlots .slot{margin-top:9px}
+.railSlots .slot select{width:78px;flex:none}
+.railSlots .row{padding-bottom:8px;border-bottom:1px solid var(--line)}
+.circuitEditor{max-width:1650px;margin:auto;padding:var(--pad);container-type:inline-size}
+.circuitHead,.boardTabs,.boardTools,.inspect,.legend,.legend span,.issue,.boardTabs small,.linkList,.runLength,.scheduleJump{display:flex;align-items:center;gap:10px}
+.circuitHead,.boardTabs,.inspect{justify-content:space-between}
 .circuitHead small{margin-top:4px}
-.actions{gap:4px}
-.actions .primary{margin-left:8px}
-.boardTabs{margin:17px 0 12px}
+.boardTabs{margin:18px 0 14px;flex-wrap:wrap}
 .boardTabs .switch{background:var(--surface);border:1px solid var(--line)}
-.boardTabs .switch button{padding:0 15px;min-height:31px}
+.boardTabs .switch button{padding:0 14px;min-height:32px;white-space:nowrap}
 .boardTabs small{gap:7px}
-.issue{margin:10px 0;font-size:13px;flex-wrap:wrap}
+.boardTabs svg.lucide,.scheduleSearch svg.lucide{width:16px;height:16px}
+.issue{margin:10px 0;font-size:13px;flex-wrap:wrap;padding:8px 12px;background:var(--surface);border-radius:var(--r);border:1px solid var(--line)}
 .issue .text{min-height:24px}
 .board,.diagramSheet{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-group);overflow:hidden}
-.boardTools{padding:4px 16px;border-bottom:1px solid var(--line)}
-.legend{gap:18px;flex-wrap:wrap}
+.boardTools{padding:7px 12px;border-bottom:1px solid var(--line);gap:16px;flex-wrap:wrap}
+.boardTools>.icon{margin-left:auto}
+.boardTools .toolsMount+.icon{margin-left:0}
+.boardTools .findPart{width:clamp(180px,25%,265px);height:34px;font-size:13px;padding-inline:9px}
+.legend{gap:16px;flex-wrap:wrap}
 .legend span{font-size:12px;gap:6px;color:var(--muted)}
 .solar{--wire:#f1ba66}
 .ac{--wire:#77b6ff}
@@ -20,17 +25,14 @@
 .control{--wire:#c6a4ff}
 .legend i{display:block;width:17px;border-top:2px solid var(--wire)}
 .legend .control i{border-top-style:dashed}
-.flowWrap,.sceneFrame{height:clamp(405px,calc(100dvh - 406px),860px);min-width:0;position:relative}
+.flowWrap,.sceneFrame{height:clamp(340px,calc(100dvh - var(--top) - 318px),950px);min-width:0;position:relative}
 .flowWrap .react-flow{--xy-background-color:#11161e;--xy-background-pattern-color:#324153;--xy-edge-stroke-width:2.3;--xy-connectionline-stroke:var(--focus)}
 .graphTools{display:flex;gap:3px}
 .toolsMount{margin-left:auto}
-.boardTools .findPart{max-width:210px;width:22%;height:34px;font-size:12px;padding-inline:8px}
-.oneView .sceneFrame{height:clamp(420px,calc(100dvh - 338px),940px)}
 .singleLine{width:100%;margin-top:12px}
 .conductor{fill:var(--wire)}
-@media(max-width:1230px){.boardTools{flex-wrap:wrap}.legend{gap:9px}}
-.graphTools .icon{width:32px;height:32px;min-height:32px}
-.graphTools .lucide{width:16px}
+.boardTools .icon,.sceneBar .icon{width:32px;height:32px;min-height:32px}
+.boardTools .lucide,.sceneBar .lucide{width:16px}
 .flowWrap .react-flow__attribution{background:var(--surface);font-size:10px}
 .flowWrap .react-flow__attribution a{color:var(--muted)}
 .flowWrap .graphEdge .react-flow__edge-path,.trace{fill:none;stroke:var(--wire);stroke-width:2.5}
@@ -70,51 +72,116 @@
 .graphPart:is(:hover,.highlight) .case,.react-flow__node:focus-visible .case{stroke:var(--wire);stroke-width:3}
 .connectHint{position:absolute;inset:6px auto auto 8px;color:var(--ink);background:var(--tint);padding:8px 12px;border-radius:var(--r)}
 .inspect{border-top:1px solid var(--line);padding:12px 16px;flex-wrap:wrap;min-height:66px}
+.inspectionText{flex:1 1 268px;min-width:0;overflow-wrap:anywhere}
 .inspect small{margin-top:3px}
 .inspect a{font-size:12px}
-.linkList{gap:6px;flex-wrap:wrap}
+.linkList{gap:6px;flex-wrap:wrap;flex:2 1 280px}
 .linkList button{padding:5px 8px;min-height:32px}
 .runLength{align-items:end}
 .runLength input{width:118px;display:block}
+.inspect .icon{margin-left:auto}
+.inspect .runLength .secondary{min-width:84px}
+.electricalChecks{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px}
+.electricalChecks section{padding:0 0 0 24px;border-left:1px solid var(--line)}
+.electricalChecks section h3,.diagramSheet .sectionTitle h3{margin-bottom:6px}
+.scheduleSearch{display:grid;grid-template-columns:minmax(180px,1fr) 160px 177px auto;gap:10px;align-items:center;margin:18px 0 10px}
+.scheduleSearch select,.scheduleSearch .input{height:36px;font-size:13px}
+.scheduleSearch :is(select,input){font-size:13px}
+.scheduleSheet .schedule{max-height:clamp(320px,calc(100dvh - var(--top) - 355px),960px);scrollbar-width:thin}
+.scheduleSheet thead{position:sticky;top:0;z-index:1;background:var(--surface)}
+.scheduleSheet th{color:var(--muted);font-size:12px;font-weight:500}
+.scheduleSheet .connectionRow td{padding-block:6px;color:var(--ink)}
+.scheduleSheet .connectionRow td.warn{color:var(--warning)}
+.scheduleSheet .connectionRow button{color:var(--wire)}
+.scheduleSheet .connectionRow:hover{background:var(--raised)}
+.scheduleSheet .connectionRow.expanded{background:var(--tint)}
+.scheduleSheet :is(td:last-child,th:last-child){text-align:right}
+.scheduleSheet .scheduleEditor td{background:var(--bg);padding:0;text-align:left;white-space:normal}
+.scheduleEditor .inspect{border:none;color:var(--ink)}
+.scheduleJump{padding:0 12px 8px}
+.emptySchedule{text-align:center;padding:20px}
+
 .diagramSheet{width:100%;padding:15px 24px}
 .diagramSheet h3{margin-top:6px}
 .schedule{overflow:auto}
 .schedule td:first-child{white-space:nowrap}
-.schedule button{min-height:27px}
+.schedule .connectionRow button,.scheduleJump button{min-height:28px}
+.scheduleSheet .scheduleEditor h3{margin:0;font-size:15px}
+.scheduleEndpoints{display:none}
+.scheduleSheet .scheduleEditor{scroll-margin:88px 0}
 .buildSettings{overflow:auto}
 .pairedView{display:grid;grid-template-columns:55% 45%}
-.sceneFrame{display:flex;flex-direction:column;border-left:1px solid var(--line)}
-.sceneFrame .scene{flex:1;height:auto;min-height:0;border-radius:0;margin:0}
+.sceneFrame{display:flex;flex-direction:column;background:var(--bg)}
+.pairedView .sceneFrame{border-left:1px solid var(--line)}
+.sceneFrame .scene canvas{position:absolute;inset:0}
+.sceneFrame .scene{position:relative;flex:1;height:auto;min-height:0;border-radius:0;margin:0}
 .sceneBar{display:flex;gap:5px;padding:8px;align-items:center}
 .assemblyLegend .storage{--wire:#e36456}
 .assemblyLegend .control i{border-top-style:solid}
 .sceneBar select{min-width:0;flex:1;height:36px}
-.sceneFrame small{padding:5px 10px}
-@media(max-width:1120px){
- .circuitHead,.boardTabs,.boardTools{flex-wrap:wrap}
- .pairedView{grid-template-columns:1fr}
- .boardTabs .switch button{padding:0 8px}
+.sceneFrame small{padding:6px 12px}
+.board:fullscreen{display:flex;flex-direction:column;overflow:auto;border:none;border-radius:0}
+.board:fullscreen :is(.oneView,.pairedView){flex:1;min-height:300px;grid-template-rows:minmax(0,1fr)}
+.board:fullscreen :is(.sceneFrame,.flowWrap){height:100%}
+@container (max-width:900px){
+ .boardTools{gap:10px}
+ .boardTools .legend{gap:9px}
+ .boardTabs .switch button{padding:0 10px}
+}
+@container (max-width:785px){
+ .boardTools .legend{order:3;width:100%}
+ .pairedView{grid-template-columns:minmax(0,1fr)}
+ .pairedView .sceneFrame{border-top:1px solid var(--line);border-left:none}
+ .board:fullscreen .pairedView{min-height:640px;grid-template-rows:repeat(2,minmax(0,1fr))}
+ .electricalChecks{display:block}
+ .electricalChecks section{border:none;padding:0;margin-top:24px}
+ .scheduleSearch{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
+ .scheduleSearch .input{grid-column:1/-1}
+}
+@container (max-width:560px){
+ .boardTabs{margin:12px 0}
+ .boardTabs .switch{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .boardTabs .switch button{padding-inline:3px}
+ .circuitHead h2{font-size:19px}
+ .circuitHead .primary{padding-inline:10px;white-space:nowrap}
+ .boardTools{padding:8px;gap:6px}
+ .boardTools .legend{order:0;justify-content:space-between;gap:5px}
+ .boardTools .findPart{width:100%;max-width:100%;font-size:16px}
+ .boardTools.assemblyLegend .findPart{width:calc(100% - 42px)}
+ .boardTools.assemblyLegend .legend{order:3}
+ .boardTools .icon,.sceneBar .icon{width:35px;min-height:35px}
+ .boardTools .toolsMount+.icon{margin-left:auto}
+ .legend span{font-size:11px}
+ .legend i{width:12px}
+ .toolsMount{margin:0}
+ .flowWrap{height:340px}
+ .inspect{padding:12px}
+ .inspect .runLength{width:100%}
+ .inspectionText{flex-basis:100%}
+ .diagramSheet{padding:12px}
+ .sceneFrame{height:390px}
+ .sceneBar{flex-wrap:wrap}
+ .sceneBar select{flex-basis:105px}
+ .scheduleSheet .sectionTitle{flex-wrap:wrap;gap:0;margin-bottom:8px}
+ .scheduleSearch{gap:6px}
+ .scheduleSearch select{padding-inline:6px}
+ .scheduleSearch input{font-size:16px}
+ .scheduleSheet :is(table,thead,tbody,.scheduleEditor,.scheduleEditor td){display:block}
+ .scheduleSheet :is(thead tr,.connectionRow){display:grid;grid-template-columns:minmax(0,1fr) 62px 66px}
+ .scheduleSheet .connectionRow td{display:flex;align-items:center}
+ .scheduleSheet .connectionRow td:last-child{justify-content:end}
+ .scheduleSheet .scheduleEndpoints{display:block;font-size:11px;white-space:normal;color:var(--muted)}
+ .scheduleSheet .connectionRow td:first-child{display:block}
+ .scheduleSheet th,.scheduleSheet td{padding-inline:3px}
+ .scheduleSheet :is(.connectionRow,thead tr)>:is(:nth-child(2),:nth-child(3),:nth-child(4)){display:none}
+ .scheduleSheet .connectionRow td:first-child button{font-size:12px;padding:0;gap:0;min-width:74px;justify-content:flex-start}
+ .scheduleSheet .scheduleEditor h3{font-size:14px}
+ .scheduleSheet .scheduleEditor .runLength input{width:100%}
+ .scheduleSheet .scheduleEditor .scheduleJump{gap:4px;flex-wrap:wrap}
+ .scheduleJump .text{font-size:12px}
 }
 @media(max-width:800px){
  .circuitEditor{padding:12px}
- .circuitHead h2{font-size:20px}
- .boardTabs{margin:10px 0}
- .boardTabs .switch{width:100%}
- .boardTabs .switch button{font-size:11px;padding:0 4px}
- .legend{gap:8px}
- .legend span{font-size:11px}
- .boardTools{padding:7px 12px;gap:3px}
- .boardTools .text{min-height:28px}
- .boardTools .legend{width:100%}
- .boardTools .findPart{width:100%;max-width:none;margin-top:6px}
- .flowWrap{height:340px}
- .actions{justify-content:space-between}
- .circuitHead .actions{width:100%}
- .circuitHead .actions .primary{margin-left:auto}
- .toolsMount{margin:0}
- .diagramSheet{padding:12px}
- .inspect{padding:10px}
- .sceneFrame{height:420px}
 }
 @media print{
  .part .case,.part.inverter .case{fill:#f2f6fc;stroke:#344b69}

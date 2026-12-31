@@ -5,7 +5,7 @@ import {hardware,world} from './sceneHardware'
 import {useRouting} from './useRouting'
 import {LocateFixed,Cable,Maximize,PanelsTopLeft,ScanSearch} from 'lucide-react'
 import {IconButton} from './shared'
-import {Select} from './ui'
+import {Button,Select} from './ui'
 import {useEffect,useRef,useState} from 'react'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
@@ -17,6 +17,8 @@ export default function Scene({p,s,selected,locate,select}:Plan&{locate:number,s
  const {frame,plan}=useRouting(p,s)
  const draw=useRef<((mode?:'home'|'focus'|'cabinet'|'terminal')=>void)|null>(null)
  const [detail,describe]=useState('')
+ const [attempt,retry]=useState(0)
+ const [failed,fail]=useState(false)
  const live=useRef({s,selected,wires,select,locate,plan})
  live.current={s,selected,wires,select,locate,plan}
  useEffect(()=>{if(locate)draw.current?.(selected?'focus':'home')},[locate])
@@ -81,7 +83,7 @@ export default function Scene({p,s,selected,locate,select}:Plan&{locate:number,s
   if(assembly)hardware(scene,frame,register)
   let disposed=false
   const loader=new GLTFLoader()
-  describe('');set('Loading manufacturer CAD…')
+  fail(false);describe('');set('Loading manufacturer CAD…')
   async function load(){
    let size=''
    await Promise.all(Object.keys(models).filter(id=>assembly||target===id).map(async id=>{
@@ -123,9 +125,11 @@ export default function Scene({p,s,selected,locate,select}:Plan&{locate:number,s
    }
    if(!disposed)set(assembly?'Click to trace · Drag to orbit · Scroll to zoom':size+' · CAD bounds')
   }
-  load().catch(e=>{if(!disposed)set('CAD loading failed. Run npm run models. '+String(e))})
+  load().catch(e=>{
+   if(!disposed){fail(true);set('Unable to load the 3D model. '+String(e))}
+  })
   return ()=>{disposed=true;resize.disconnect();ctrl.dispose();draw.current=null;release(scene);renderer.dispose();canvas.remove()}
- },[p.mount,p.slots,p.positions,p.batteries,p.circuit.auxiliary,s.strings.length,target])
+ },[p.mount,p.slots,p.positions,p.batteries,p.circuit.auxiliary,s.strings.length,target,attempt])
  return <div className="sceneFrame"><div className="sceneBar"><Select aria-label="3D component" value={target} onChange={e=>{
   const id=e.target.value
   aim(id)
@@ -139,5 +143,7 @@ export default function Scene({p,s,selected,locate,select}:Plan&{locate:number,s
   <IconButton name="Fit assembly" click={()=>draw.current?.('home')}><Maximize/></IconButton>
  </>}
  </div>
- <div className="scene" ref={root}/><small role="status">{target==='Assembly'&&detail?detail:status}</small></div>
+ <div className="scene" ref={root}/><small role="status" className={failed?'warn':''}>{target==='Assembly'&&detail?detail:status}
+  {failed&&<Button className="text" onClick={()=>retry(v=>v+1)}>Retry loading</Button>}
+ </small></div>
 }

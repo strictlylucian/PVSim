@@ -1,0 +1,16 @@
+.metricsFrame{container-type:inline-size;margin:22px 0 28px}
+.metricsGrid{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:1px;border:1px solid var(--line);border-radius:var(--r-group);background:var(--line);overflow:hidden}
+.metricsGrid>div{min-width:0;padding:16px 20px;background:var(--surface);overflow-wrap:anywhere}
+.metricsGrid strong{display:block;margin-top:3px;font-size:22px;letter-spacing:-.03em}
+.metricsGrid strong small{display:inline;font-weight:460;letter-spacing:normal}
+@container (max-width:650px){
+ .metricsGrid>div{padding:12px}
+ .metricsGrid strong{font-size:18px}
+ .metricsGrid:has(>:nth-child(4)){grid-auto-flow:row;grid-template-columns:1fr 1fr}
+}
+@container (max-width:460px){
+ .metricsGrid{grid-auto-flow:row;grid-template-columns:1fr 1fr}
+ .metricsGrid>div:last-child:nth-child(odd){grid-column:1/-1;display:flex;align-items:center;gap:8px;justify-content:space-between}
+ .metricsGrid>div:last-child:nth-child(odd) strong{font-size:14px;margin:0}
+}
+@media(max-width:520px){.metricsFrame{margin:16px 0 20px}}
