@@ -1,5 +1,6 @@
 import {Button,Select,Label,Section,Link} from './ui'
 import {PlugZap,ArrowUpRight} from 'lucide-react'
+import {PanelAlignment} from './PanelAlignment'
 import {Weather} from './SolarResource'
 export {Weather} from './SolarResource'
 import {quantity} from './devices'
@@ -50,6 +51,7 @@ export function Panels(props:Plan){
    {m.vmp>=m.voc&&<p className="warn">Operating voltage (Vmp) must be below open-circuit voltage (Voc). Check the module sheet.</p>}
    {m.imp>=m.isc&&<p className="warn">Operating current (Imp) must be below short-circuit current (Isc). Check the module sheet.</p>}
    <h4>Orientation</h4><Switch value={p.orientation} items={['Auto','Portrait','Landscape']} choose={orientation=>change({orientation})}/>
+   <PanelAlignment {...props}/>
    <div className="pair"><Field label="Panel gap" value={p.gap} unit="mm" min={10} max={500} onChange={gap=>change({gap})}/>
    <Field label="Other losses" value={p.loss} unit="%" min={0} max={80} onChange={loss=>change({loss})}/></div>
   </Section>

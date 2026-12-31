@@ -23,7 +23,7 @@ export function App({initial,store,switchTo}:Session){
  const aside=useRef<HTMLDivElement>(null)
  const {p,change,actions}=useDesign(initial.project,report,()=>{start('select');select(0)})
  const draft=useDraft(initial,store,p)
- const design=useMemo(()=>layout(p),[p.roofs,p.holes,p.pitch,p.azimuth,p.gap,p.orientation,p.custom,p.module,p.setback,p.sections])
+ const design=useMemo(()=>layout(p),[p.roofs,p.holes,p.pitch,p.azimuth,p.gap,p.rowEdge,p.orientation,p.custom,p.module,p.setback,p.sections])
  const s=useMemo(()=>simulate(p,design),[p,design])
  const {step,go:page,tab,view,editor}=useWorkspace(s.circuit)
  useEffect(()=>{document.title=p.name+' · PVSim'},[p.name])
@@ -36,7 +36,7 @@ export function App({initial,store,switchTo}:Session){
   start('select');aside.current?.scrollTo(0,0)
  }
  function go(center:Point,site:string,ring?:Point[]){
-  change({site,center,roofs:ring?[ring]:[],holes:[],sections:[],weather:null,split:null})
+  change({site,center,roofs:ring?[ring]:[],holes:[],rowEdge:undefined,sections:[],weather:null,split:null})
   select(0);start('select')
  }
  const plan={p,s,change,layout:design,report}

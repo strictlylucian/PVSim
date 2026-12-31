@@ -1,4 +1,4 @@
-import {atFace} from './planes'
+import {atFace,setFace} from './planes'
 import L from 'leaflet'
 import {centerOf,projection} from './geometry'
 import type {Point} from './project'
@@ -57,16 +57,39 @@ export function drawOverlay(map:L.Map,plan:Plan,ed:Editor,showPanels:boolean,lab
  }
  p.roofs.forEach((r,i)=>{
   outline(r,i,false)
+  if(showPanels&&ed.tool!=='measure'){
+   const {edge}=layout.parts[i].alignment
+   r.forEach((a,j)=>{
+    const b=r[(j+1)%r.length],id=j+1
+    const active=id===edge
+    const line=L.polyline([a,b],{color:stroke,weight:4,opacity:active?1:0,interactive:false}).addTo(layer)
+    const hit=L.polyline([a,b],{weight:16,opacity:0,bubblingMouseEvents:false}).addTo(layer)
+    hit.bindTooltip('Align rows to '+(p.roofs.length>1?'roof '+(i+1)+', ':'')+'edge '+id,{sticky:true})
+    hit.on('mouseover',()=>line.setStyle({opacity:1}))
+    hit.on('mouseout',()=>line.setStyle({opacity:active?1:0}))
+    hit.on('click',()=>{
+     ed.select(i)
+     if(atFace(p,i).rowEdge!==id)change(setFace(p,i,{rowEdge:id}))
+    })
+    if(active&&labels){
+     const u=map.latLngToLayerPoint(a),v=map.latLngToLayerPoint(b)
+     if(u.distanceTo(v)>94)tag(blend(a,b,.5),p.roofs.length>1?'Roof '+(i+1):'Edge '+id,'alignment-tag')
+    }
+   })
+  }
   for(const line of layout.parts[i].lines)L.polyline(line,{color:'#fff',weight:1.4,opacity:.9,dashArray:'6 6',interactive:false}).addTo(layer)
  })
  p.holes.forEach((r,i)=>outline(r,i,true))
  if(showPanels){
   const lines:Point[][]=[]
-  s.indices.map(i=>layout.panels[i]).forEach(box=>{
-   const [a,b,c,d]=box
+  const faces=layout.parts.flatMap((part,i)=>part.panels.map(()=>i))
+  s.indices.forEach(index=>{
+   const box=layout.panels[index],[a,b,c,d]=box
    L.polygon(box,{color:'#d5e5f7',weight:1.25,fillOpacity:.96,fillColor:'#10264e',interactive:false}).addTo(layer)
-   for(const t of [.25,.5,.75])lines.push([blend(a,b,t),blend(d,c,t)])
-   for(const t of [.167,.333,.5,.667,.833])lines.push([blend(a,d,t),blend(b,c,t)])
+   const across=layout.parts[faces[index]].orientation==='Landscape'
+   const short=[.25,.5,.75],long=[1/6,2/6,.5,4/6,5/6]
+   for(const t of across?long:short)lines.push([blend(a,b,t),blend(d,c,t)])
+   for(const t of across?short:long)lines.push([blend(a,d,t),blend(b,c,t)])
   })
   L.polyline(lines,{weight:.65,color:'#789ac4',opacity:.8,interactive:false}).addTo(layer)
  }

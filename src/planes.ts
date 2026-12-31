@@ -1,13 +1,13 @@
 import {automatic} from './circuitState'
 import {getWeather,weatherKey,type Project,type Plane} from './project'
 
-export function primary({pitch,azimuth,setback,weather}:Plane):Plane{
- return {pitch,azimuth,setback,weather}
+export function primary({pitch,azimuth,setback,weather,rowEdge}:Plane):Plane{
+ return {pitch,azimuth,setback,weather,rowEdge}
 }
 export function atFace(p:Project,index:number):Project{
  if(index===0)return p
  if(!p.sections[index-1])throw Error('Missing settings for roof '+(index+1))
- return {...p,...p.sections[index-1]}
+ return {...p,...primary(p.sections[index-1])}
 }
 export function setFace(p:Project,index:number,patch:Partial<Plane>):Partial<Project>{
  if(index===0)return patch
@@ -30,10 +30,16 @@ export function editGeometry(p:Project,patch:Partial<Project>):Project{
   const planes=next.roofs.map((r,i)=>{
    const old=p.roofs.indexOf(r)
    if(old>=0)return primary(atFace(p,old))
-   if(i<p.roofs.length)return primary(atFace(p,i))
-   return primary(p)
+   if(i<p.roofs.length){
+    const face=primary(atFace(p,i))
+    if(r.length!==p.roofs[i].length&&face.rowEdge)face.rowEdge=undefined
+    return face
+   }
+   return {...primary(p),rowEdge:undefined}
   })
   if(planes.length)Object.assign(next,planes[0])
+  else next.rowEdge=undefined
+  if('rowEdge' in patch)next.rowEdge=patch.rowEdge
   next.sections=planes.slice(1)
  }
  if(patch.holes){

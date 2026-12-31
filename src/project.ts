@@ -16,11 +16,13 @@ export const modules:Record<string,z.infer<typeof panel>>=Object.fromEntries([
 ].map(([watts,vmp,imp,voc,isc])=>['Vertex S+ · '+watts+' W',{watts,vmp,imp,voc,isc,width:1.134,height:1.762,beta:-.24}]))
 const hourly=z.array(n(0,2500)).length(8784)
 const resource=z.object({key:z.string(),hours:hourly,dni:hourly.optional()}).nullable()
-const plane=z.object({pitch:n(0,70),azimuth:n(0,360),setback:n(.05,5),weather:resource})
+// Missing selects the dominant edge, zero uses the cross-slope axis, positive values are 1-based edge IDs.
+const rowEdge=n(0,100).int().optional()
+const plane=z.object({rowEdge,pitch:n(0,70),azimuth:n(0,360),setback:n(.05,5),weather:resource})
 export type Plane=z.infer<typeof plane>
 export const projectSchema=z.object({
  version:z.literal(1),circuit:circuitSchema,name:z.string().trim().min(1).max(60),region:z.enum(Object.keys(profiles) as (keyof typeof profiles)[]),site:z.string().max(500),center:point,
- roofs:z.array(ring).max(8),holes:z.array(ring).max(40),pitch:n(0,70),azimuth:n(0,360),setback:n(.05,5),
+ roofs:z.array(ring).max(8),rowEdge,holes:z.array(ring).max(40),pitch:n(0,70),azimuth:n(0,360),setback:n(.05,5),
  devices:z.array(appliance).refine(items=>items.every(d=>catalog.some(c=>c.id===d.id)||d.id.startsWith('custom-'))&&new Set(items.map(d=>d.id)).size===items.length),target:n(1,200),price:n(0,5),feed:n(0,5),cost:n(0,500000),
  load:z.enum(['Evenings','Daytime','Balanced']),loss:n(0,80),
  module:z.string().refine(x=>Object.hasOwn(modules,x)||x==='Custom'),custom:panel,
@@ -30,7 +32,8 @@ export const projectSchema=z.object({
  mount:z.object({inverter:n(900,1270),cabinet:n(1000,1450),controller:z.enum(['Wall','DIN adapter'])}),slots:z.union([z.literal(12),z.literal(18),z.literal(24)]),swaps:z.array(z.tuple([n(0,5000).int(),n(0,5000).int()])).max(5000),positions:z.record(z.string(),z.number().int().min(0).max(47)),
  reviewed:z.array(z.string()),notes:z.string().max(5000)
 }).refine(p=>p.sections.length===Math.max(0,p.roofs.length-1)&&p.heights.length===p.holes.length,
- 'Check roof and obstruction settings.')
+ 'Check roof and obstruction settings.').refine(p=>[p,...p.sections].every((f,i)=>!f.rowEdge||f.rowEdge<=(p.roofs[i]?.length??0)),
+ 'Row alignment references a missing roof edge.')
 export type Project=z.infer<typeof projectSchema>
 export type Change=(patch:Partial<Project>)=>void
 export const location:Point=[46.30434,6.17318]

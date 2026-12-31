@@ -7,6 +7,7 @@ Review every line between milestones. Checked items represent implementation. Re
 - [x] User-initiated OSM detection by address and by two-corner box. Verify mapped building against roof planes.
 - [x] Draw, edit, undo, measure, exclude obstructions and apply setbacks
 - [x] Pitch and compass azimuth, usable surface and portrait/landscape fit
+- [x] Align panel rows to the dominant edge of each roof, support map and keyboard overrides, group partial arrays and sample shade across rotated modules
 - [x] Independent pitch, azimuth and setback for up to eight roof faces, gable ridge split, migration of shared-slope projects
 - [x] Automatic hourly direct shade estimate from user-entered heights on the same face
 - [x] Recheck grid fit with an extra 5 cm of clearance and flag sensitive rows in Panels and Review

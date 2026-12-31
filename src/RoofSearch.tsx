@@ -80,7 +80,7 @@ export function RoofSearch({p,change,report,go,select,start,tool}:Props){
    const ring=await detect(p.center,signal)
    if(signal.aborted)return
    validate([ring],[])
-   change({roofs:[ring],holes:[]});select(0);start('select')
+   change({roofs:[ring],holes:[],rowEdge:undefined});select(0);start('select')
   })
  }
  return <div className="siteSearch" onKeyDown={e=>{

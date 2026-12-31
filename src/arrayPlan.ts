@@ -1,3 +1,4 @@
+import {groupPanels} from './panelBlock'
 import {atFace} from './planes'
 import {pv,weatherKey,type Project} from './project'
 import type {Layout} from './geometry'
@@ -72,6 +73,7 @@ export function planArray(p:Project,layout:Layout|number,minimum:number,maximum:
    }
   })
  }
+ if(typeof layout!=='number')indices=groupPanels(layout.parts,positions,indices)
  const assigned=sequence(indices,p.swaps)
  const first=p.split??split
  const trackers=[assigned.slice(0,first),assigned.slice(first)]

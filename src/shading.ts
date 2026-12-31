@@ -34,6 +34,11 @@ function occluded(x:number,y:number,dx:number,dy:number,edges:Edge[]){
  return false
 }
 const shape=(r:Point[])=>polygon([[...r,r[0]]])
+export function panelSamples(points:number[][]){
+ const [[x,y],[a,b],,[c,d]]=points
+ const fractions=[1/6,.5,5/6]
+ return fractions.flatMap(u=>fractions.map(v=>[x+(a-x)*u+(c-x)*v,y+(b-y)*u+(d-y)*v]))
+}
 export function shadows(p:Project,roof:Point[],panels:Point[][]){
  if(!panels.length||!p.heights.some(h=>h>0))return null
  const {local}=projection(p,roof)
@@ -50,11 +55,7 @@ export function shadows(p:Project,roof:Point[],panels:Point[][]){
  if(!edges.length)return null
  const weather=p.weather
  if(!weather?.dni)throw Error('Load direct sunlight data to estimate shadows.')
- const samples=panels.flatMap(panel=>{
-  const [[x,y],,[a,b]]=panel.map(local)
-  const fractions=[1/6,.5,5/6]
-  return fractions.flatMap(u=>fractions.map(v=>[x+(a-x)*u,y+(b-y)*v]))
- })
+ const samples=panels.flatMap(panel=>panelSamples(panel.map(local)))
  return weather.dni.map((dni,i)=>{
   if(!dni||!weather.hours[i])return 0
   const ray=sunRay(p,i)

@@ -1,6 +1,6 @@
 import {featureCollection,intersect,polygon} from '@turf/turf'
 import {projection,validate} from './geometry'
-import {atFace,primary} from './planes'
+import {atFace,primary,setFace} from './planes'
 import type {Project,Point} from './project'
 
 // Split in roof coordinates along a constant elevation, perpendicular to downhill.
@@ -26,6 +26,7 @@ export function splitRoof(p:Project,index:number,percent:number):Partial<Project
  roofs[index]=part(ridge,max+1)
  roofs.push(part(min-1,ridge))
  validate(roofs,p.holes)
- const opposite={...primary(face),azimuth:(face.azimuth+180)%360,weather:null}
- return {roofs,sections:[...p.sections,opposite]}
+ const opposite={...primary(face),rowEdge:undefined,azimuth:(face.azimuth+180)%360,weather:null}
+ const reset=setFace(p,index,{rowEdge:undefined})
+ return {...reset,roofs,sections:[...(reset.sections??p.sections),opposite]}
 }

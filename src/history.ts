@@ -2,7 +2,7 @@ import type {Project} from './project'
 import {editGeometry} from './planes'
 import {centerOf,validate} from './geometry'
 
-const layoutInputs=new Set(['module','custom','gap','orientation','pitch','azimuth','setback','roofs','holes','weather','devices','target','mode','count','loss','sections','heights','cold','hot','float'])
+const layoutInputs=new Set(['module','custom','gap','rowEdge','orientation','pitch','azimuth','setback','roofs','holes','weather','devices','target','mode','count','loss','sections','heights','cold','hot','float'])
 export function updateDesign(p:Project,patch:Partial<Project>){
  const keys=Object.keys(patch) as (keyof Project)[]
  if(keys.every(k=>p[k]===patch[k]))return p
