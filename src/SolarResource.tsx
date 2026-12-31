@@ -1,67 +1,41 @@
-import {useEffect,useRef,useState} from 'react'
-import {Sun,RefreshCw} from 'lucide-react'
+import {RefreshCw} from 'lucide-react'
 import {Button,Link,Section} from './ui'
 import {Row,type Plan} from './shared'
-import {loadFaces} from './planes'
+import type {Sunlight} from './useSunlight'
 import {kwh} from './energyModel'
 
-function yieldMessage({p,s,layout}:Plan){
+export function SunlightStatus({sunlight}:{sunlight:Sunlight}){
+ const {enabled,ready,error,busy,load,cancel,cancelled}=sunlight
+ if(!enabled||!busy&&!error&&!cancelled)return null
+ return <Section>
+  {busy?<div className="sectionTitle">
+   <span role="status">{ready?'Refreshing':'Loading'} 2024 sunlight…</span>
+   <Button className="secondary" onClick={cancel}>Cancel</Button>
+  </div>:<>
+   {error?<p role="alert" className="warn">{error}</p>:<p role="status">Sunlight request cancelled.</p>}
+   <Button className="secondary full" onClick={load}><RefreshCw/>Retry sunlight data</Button>
+  </>}
+  <small><Link href="https://open-meteo.com/" target="_blank">Open-Meteo</Link> uses the site coordinates and roof angles.{ready&&' The previous data is still in use.'}</small>
+ </Section>
+}
+
+function yieldMessage({p,layout,sunlight}:Plan&{sunlight:Sunlight}){
  if(!p.roofs.length)return 'Draw a roof to estimate solar output.'
  if(!layout.panels.length)return 'No panels fit yet. Check your setbacks and module dimensions.'
- if(s.faces.some(f=>f.capacity&&!f.hours)){
-  return 'Load hourly sunlight for each roof direction to estimate generation.'
- }
- return 'The selected faces have no usable sunlight in this data. Check the site and roof directions.'
+ if(sunlight.busy)return 'The forecast updates automatically when sunlight data arrives.'
+ return 'The forecast needs sunlight data for every roof face that can fit panels.'
 }
-function weatherError(error:unknown){
- if(error instanceof DOMException&&error.name==='TimeoutError')return 'The data request timed out. Try again.'
- if(error instanceof TypeError)return 'Could not load sunlight data. Check your connection and try again.'
- if(error instanceof Error&&error.message.startsWith('Open-Meteo'))return error.message
- return 'Unexpected sunlight data. '+String(error).slice(0,120)
-}
-export function Weather(props:Plan){
- const {p,s,change,layout}=props
- const request=useRef<AbortController|null>(null)
- const [busy,setBusy]=useState(false)
- const [error,setError]=useState('')
- useEffect(()=>{
-  setBusy(false)
-  setError('')
-  return ()=>{request.current?.abort()}
- },[p])
- async function load(){
-  const controller=new AbortController()
-  request.current=controller
-  setBusy(true)
-  setError('')
-  try{
-   const result=await loadFaces(p,controller.signal)
-   if(!controller.signal.aborted)change(result)
-  }catch(e){
-   if(!controller.signal.aborted)setError(weatherError(e))
-  }finally{
-   if(!controller.signal.aborted)setBusy(false)
-  }
- }
- function cancel(){
-  request.current?.abort()
-  setBusy(false)
- }
- const ready=!!s.yieldKwh
+export function Weather(props:Plan&{sunlight:Sunlight}){
+ const {p,s,sunlight}=props
+ const {ready,busy,error,cancelled,enabled,load}=sunlight
  return <Section>
   <h3>Solar resource</h3>
   {s.yieldKwh?<Row label="Unshaded yield">{kwh(s.yieldKwh)} kWh/kWp</Row>:<p>{yieldMessage(props)}</p>}
   {s.faces.length>1&&s.faces.map((face,i)=><Row key={i} label={'Roof '+(i+1)+' · '+face.count+' of '+face.capacity}>
-   {!face.capacity?'No space':!face.hours?'Needs data':ready&&s.valid?kwh(face.energy)+' kWh':'Data loaded'}
+   {!face.capacity?'No space':!face.yieldPerPanel?busy?'Loading…':'Needs data':ready&&s.valid?kwh(face.energy)+' kWh':'Data loaded'}
   </Row>)}
   {p.heights.some(Boolean)&&<small>{ready&&s.valid?'Estimated shade loss before clipping is '+s.shaded.toFixed(1)+' kWh/year.':'Raised obstructions need direct sunlight data and a valid layout.'} Sizing uses unshaded yield. The forecast includes shade on the same roof face.</small>}
-  {error&&<p role="alert" className="warn">{error}</p>}
-  {busy?<div className="sectionTitle">
-   <span role="status">Loading sunlight data…</span>
-   <Button className="secondary" onClick={cancel}>Cancel</Button>
-  </div>:<Button className="secondary full" disabled={!layout.panels.length} onClick={load}>
-   {ready||error?<RefreshCw/>:<Sun/>}{error?'Retry sunlight data':ready?'Refresh sunlight data':'Load sunlight data'}
-  </Button>}
+  {enabled&&ready&&!busy&&!error&&!cancelled&&<Button className="secondary full" onClick={load}><RefreshCw/>Refresh sunlight data</Button>}
   <small>2024 tilted irradiance · <Link href="https://open-meteo.com/" target="_blank">Open-Meteo</Link> · CC BY 4.0</small>
  </Section>
 }

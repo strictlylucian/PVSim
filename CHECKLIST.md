@@ -2,6 +2,9 @@
 Review every line between milestones. Checked items represent implementation. Record verification in the ledger.
 
 ## Site
+- [x] Snap a ridge, hip, valley or custom boundary between roof edges, preview and split. Support rectangular hip roofs, shared corners and apex clearances.
+- [x] Check viewport tile availability, show magnification, query the England aerial archive and align a local image by scale, rotation and position.
+- [ ] Inferring unmarked ridges from height data and automatic imagery registration remain open.
 - [x] Preview site changes, cancel a pending search, undo vertices and display live draft measurements
 - [x] OpenStreetMap street layer with attribution, satellite layer, geolocation, address and coordinates
 - [x] User-initiated OSM detection by address and by two-corner box. Verify mapped building against roof planes.
@@ -14,6 +17,7 @@ Review every line between milestones. Checked items represent implementation. Re
 - [ ] Image segmentation, external trees, neighbouring roofs, cross-face shadows and module mismatch remain open
 
 ## Energy and array
+- [x] Auto-load missing sunlight by usable face, cancel stale queries, retry errors and preserve edits while forecasts update.
 - [x] Rank daily and annual consumption, edit custom devices, cancel sunlight requests and suggest counts within screened limits
 - [x] Device picker with accessible quantity controls, use estimates and custom appliances
 - [x] Device-led demand without asking for total wattage, daily pattern, solar target and tariffs

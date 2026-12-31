@@ -1,15 +1,16 @@
 import {atFace,setFace} from './planes'
+import {insertJoint,moveJoint,removeJoint,sharedLines} from './roofJoints'
 import L from 'leaflet'
 import {centerOf,projection} from './geometry'
 import type {Point} from './project'
 import type {Plan,Editor} from './shared'
 export const outlineColour=()=>getComputedStyle(document.documentElement).getPropertyValue('--panel-line').trim()
 const blend=(a:Point,b:Point,t:number):Point=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]
-export function drawOverlay(map:L.Map,plan:Plan,ed:Editor,showPanels:boolean,labels:boolean){
+export function drawOverlay(map:L.Map,plan:Plan,ed:Editor,showPanels:boolean,labels:boolean,aligning=false){
  const {p,change,s,layout}=plan
  const stroke=outlineColour()
  const layer=L.layerGroup().addTo(map)
- const editing=ed.tool==='select'&&!showPanels
+ const editing=ed.tool==='select'&&!showPanels&&!aligning
  function tag(pt:Point,text:string,cls:string){
   L.marker(pt,{interactive:false,keyboard:false,icon:L.divIcon({className:'tag',html:'<div class="'+cls+'">'+text+'</div>',iconSize:[0,0]})}).addTo(layer)
  }
@@ -46,18 +47,31 @@ export function drawOverlay(map:L.Map,plan:Plan,ed:Editor,showPanels:boolean,lab
    const marker=L.marker(pt,{draggable:true,keyboard:false,icon:L.divIcon({className:hole?'vertex small':'vertex',iconSize:hole?[8,8]:[13,13]})}).addTo(layer)
    const moved=()=>{const {lat,lng}=marker.getLatLng();return r.map((v,j):Point=>i===j?[lat,lng]:v)}
    marker.on('drag',()=>path.setLatLngs(moved()))
-   marker.on('dragend',()=>{const next=moved();marker.setLatLng(pt);path.setLatLngs(r);update(next)})
-   marker.on('contextmenu',()=>{if(r.length>3)update(r.filter((_,j)=>j!==i))})
+   marker.on('dragend',()=>{
+    const next=moved();marker.setLatLng(pt);path.setLatLngs(r)
+    if(hole)update(next)
+    else change({roofs:moveJoint(p.roofs,pt,next[i])})
+   })
+   marker.on('contextmenu',()=>{
+    if(r.length<=3)return
+    if(hole)update(r.filter((_,j)=>j!==i))
+    else try{change({roofs:removeJoint(p.roofs,pt)})}
+    catch(e){plan.report(e instanceof Error?e.message:String(e))}
+   })
    const next=r[(i+1)%r.length]
    if(map.latLngToContainerPoint(pt).distanceTo(map.latLngToContainerPoint(next))>65){
     L.marker(blend(pt,next,.5),{icon:L.divIcon({className:'midpoint',iconSize:[9,9]}),title:'Insert corner on '+(hole?'obstruction ':'roof ')+(idx+1)}).addTo(layer)
-     .on('click',()=>update([...r.slice(0,i+1),blend(pt,next,.5),...r.slice(i+1)]))
+     .on('click',()=>{
+      const mid=blend(pt,next,.5)
+      if(hole)update([...r.slice(0,i+1),mid,...r.slice(i+1)])
+      else change({roofs:insertJoint(p.roofs,pt,next,mid)})
+     })
    }
   })
  }
  p.roofs.forEach((r,i)=>{
   outline(r,i,false)
-  if(showPanels&&ed.tool!=='measure'){
+  if(showPanels&&!aligning&&ed.tool!=='measure'){
    const {edge}=layout.parts[i].alignment
    r.forEach((a,j)=>{
     const b=r[(j+1)%r.length],id=j+1
@@ -79,6 +93,10 @@ export function drawOverlay(map:L.Map,plan:Plan,ed:Editor,showPanels:boolean,lab
   }
   for(const line of layout.parts[i].lines)L.polyline(line,{color:'#fff',weight:1.4,opacity:.9,dashArray:'6 6',interactive:false}).addTo(layer)
  })
+ for(const line of sharedLines(p.roofs)){
+  L.polyline(line,{color:'#0a1a2c',weight:4,interactive:false}).addTo(layer)
+  L.polyline(line,{color:'#ffcf90',weight:2.5,dashArray:'8 4',interactive:false}).addTo(layer)
+ }
  p.holes.forEach((r,i)=>outline(r,i,true))
  if(showPanels){
   const lines:Point[][]=[]

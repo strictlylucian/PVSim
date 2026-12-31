@@ -34,7 +34,7 @@
 .siteSearch .settings h3{overflow-wrap:anywhere}
 .layers{right:22px;top:22px;z-index:2}
 .layers>button{padding:0 15px;height:46px;font-size:13px}
-.layers .popup{position:absolute;right:0;top:52px;min-width:175px;padding:7px;z-index:3}
+.layers .popup{position:absolute;right:0;top:52px;min-width:207px;padding:7px;z-index:3}
 .popup button{width:100%;justify-content:space-between;font-size:13px}
 .controls{top:50%;right:22px;transform:translateY(-50%);display:grid;gap:12px;justify-items:center}
 .controls>div{display:grid;padding:2px}
@@ -95,3 +95,15 @@
 }
 .popup small{padding:7px 9px;white-space:normal;max-width:203px}
 .map .tag>.alignment-tag{background:var(--surface);color:var(--panel-line);border:1px solid var(--panel-line);font-size:11px;padding:2px 6px}
+.slopeGuide{display:grid;gap:5px;padding:10px;max-width:min(290px,calc(100% - 54px));z-index:1}
+.slopeGuide>div{display:flex;align-items:center;gap:4px}
+.slopeGuide select{flex:1;width:103px;min-height:35px;padding:3px 7px}
+.slopeGuide .primary{padding:0 9px;font-size:12px}
+.slopeGuide small{font-size:11px;line-height:1.4}
+.slopeGuide span{font-weight:580}
+@media(max-width:560px){.slopeGuide{padding:6px;gap:3px}.slopeGuide .icon{height:32px;width:28px}}
+@media(max-width:800px){
+ .mapwrap:has(.slopeGuide,.imageEditor) .metrics{display:none}
+ .slopeGuide{top:auto;bottom:24px;max-width:calc(100% - 60px)}
+ .slopeGuide>div{justify-content:space-between}
+}

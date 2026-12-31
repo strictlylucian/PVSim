@@ -2,14 +2,25 @@ import {useState} from 'react'
 import {ChevronDown,Split,Trash2} from 'lucide-react'
 import {Button,Section} from './ui'
 import {Field,IconButton,type Editor,type Plan} from './shared'
+import {hipRoof} from './slopeSplit'
 import {splitRoof} from './ridge'
 
-export function Ridge({p,index,change,report,select}:Pick<Plan,'p'|'change'|'report'>&Pick<Editor,'index'|'select'>){
+export function Ridge({p,index,change,report,select,tool,start}:Pick<Plan,'p'|'change'|'report'>&Pick<Editor,'index'|'select'|'tool'|'start'>){
  const [open,toggle]=useState(false),[position,set]=useState(50)
  if(!p.roofs.length||p.roofs.length>=8)return null
  return <>
-  <Button className="text" aria-expanded={open} onClick={()=>toggle(!open)}><Split/>Split along ridge</Button>
+  <h4>Slopes</h4>
+  <small>Mark each change of slope. Panels stay within one face and clear both sides of the line.</small>
+  <Button className="secondary full" aria-pressed={tool==='slope'} onClick={()=>{toggle(false);start(tool==='slope'?'select':'slope')}}><Split/>{tool==='slope'?'Cancel slope line':'Draw slope line'}</Button>
+  <Button className="text" aria-expanded={open} onClick={()=>{start('select');toggle(!open)}}>Roof presets <ChevronDown/></Button>
   {open&&<>
+   {p.roofs[index].length===4&&p.roofs.length<=5&&<>
+    <Button className="secondary full" onClick={()=>{
+     try{change(hipRoof(p,index));toggle(false)}
+     catch(e){report(e instanceof Error?e.message:String(e))}
+    }}>Create four hip faces</Button>
+    <small>Rectangular footprint, equal pitch and level eaves. Check each new slope.</small>
+   </>}
    <small>For a gable roof, set the azimuth toward one eave. The new face will point the other way.</small>
    <Field label="Ridge position from opposite eave" value={position} onChange={set} min={5} max={95} unit="%"/>
    <Button className="secondary full" onClick={()=>{

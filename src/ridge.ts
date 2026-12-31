@@ -28,5 +28,5 @@ export function splitRoof(p:Project,index:number,percent:number):Partial<Project
  validate(roofs,p.holes)
  const opposite={...primary(face),rowEdge:undefined,azimuth:(face.azimuth+180)%360,weather:null}
  const reset=setFace(p,index,{rowEdge:undefined})
- return {...reset,roofs,sections:[...(reset.sections??p.sections),opposite]}
+ return {...reset,split:null,roofs,sections:[...(reset.sections??p.sections),opposite]}
 }

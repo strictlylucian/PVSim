@@ -39,7 +39,7 @@ export function Roof({p,change,layout,tool,start,index,select,go,report}:Plan&Ed
    </div>
    <Field label="Edge setback" value={face.setback} onChange={setback=>change(setFace(p,index,{setback}))} min={.05} max={5} unit="m" icon={<SquareDashed/>}/>
    {p.roofs.length>0&&tool==='select'&&<small>Drag a corner to edit. Select a midpoint to add one.</small>}
-   <Ridge key={index} {...{p,change,report,index,select}}/>
+   <Ridge key={index} {...{p,change,report,index,select,tool,start}}/>
   </Section>
   <Obstacles p={p} change={change}>
    <Button className="secondary full" disabled={!!toolLimit('hole',p)} aria-pressed={tool==='hole'} onClick={()=>start(tool==='hole'?'select':'hole')}><BoxSelect/>Add obstruction</Button>

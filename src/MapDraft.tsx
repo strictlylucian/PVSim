@@ -9,7 +9,7 @@ import {draftStep,emptyDraft,withOutline} from './roofDraft'
 import {outlineColour} from './overlay'
 
 type Props=Pick<Plan,'p'|'change'|'report'>&Pick<Editor,'start'|'select'>&{
- menuOpen:boolean,mapRef:RefObject<L.Map|null>,tool:Exclude<Tool,'select'|'pan'>
+ menuOpen:boolean,mapRef:RefObject<L.Map|null>,tool:Exclude<Tool,'select'|'pan'|'slope'>
 }
 function guidance(tool:Props['tool'],points:Point[]){
  if(tool==='measure'){

@@ -1,0 +1,9 @@
+.imageEditor{position:absolute;right:76px;top:86px;width:min(274px,calc(100% - 70px));padding:14px;display:grid;gap:11px;max-height:calc(100% - 111px);overflow:auto;z-index:1}
+.imageEditor label{margin:0}
+.map .imagePin{background:var(--surface);border:2px solid var(--panel-line);border-radius:50%;box-shadow:var(--float-shadow);display:grid;place-items:center}
+.map .imagePin:before{content:'+';color:var(--panel-line);font-size:20px;line-height:1}
+.layers .popup{max-height:min(50vh,420px);overflow:auto}
+@media(max-width:800px){
+ .imageEditor{right:7px;top:auto;bottom:24px;gap:5px;max-height:47%;padding:10px}
+ .layers .popup{max-height:calc(clamp(370px,52dvh,640px) - 80px)}
+}

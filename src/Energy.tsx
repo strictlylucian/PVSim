@@ -2,6 +2,7 @@ import {Button,Select,Label,Section,Link} from './ui'
 import {PlugZap,ArrowUpRight} from 'lucide-react'
 import {PanelAlignment} from './PanelAlignment'
 import {Weather} from './SolarResource'
+import type {Sunlight} from './useSunlight'
 export {Weather} from './SolarResource'
 import {quantity} from './devices'
 export {Household} from './Household'
@@ -15,7 +16,7 @@ const pattern={
  Daytime:'Heavier use between 09:00 and 17:00.',
  Balanced:'Consumption spread evenly over 24 hours.'
 }
-export function Needs(props:Plan&{open:()=>void}){
+export function Needs(props:Plan&{open:()=>void,sunlight:Sunlight}){
  const {p,s,change}=props,unit=profiles[p.region].currency
  return <>
   <Section><h1>Home energy</h1><p>Choose what you want to run on solar.</p>
@@ -36,7 +37,7 @@ export function Needs(props:Plan&{open:()=>void}){
   <Weather {...props}/>
  </>
 }
-export function Panels(props:Plan){
+export function Panels(props:Plan&{sunlight:Sunlight}){
  const {p,s,layout,change}=props,m=pv(p),capacity=layout.panels.length
  const suggested=suggestCount(p,layout,s)
  return <>
@@ -59,8 +60,10 @@ export function Panels(props:Plan){
   {p.mode==='Manual'&&<Field label="Panel count" value={p.count} step={1} min={1} max={5000} onChange={count=>change({count})}/>}
   <small>{p.mode==='Demand'?s.demand?'Target '+kwh(s.demand*p.target/100)+' kWh/year before shade and clipping.':'Choose devices in Home to size the array by demand.':
    p.mode==='Manual'?'Choose a count within the available roof space.':'Use every available position on the roof.'}</small>
-  <Row label="Placed / requested">{s.count} / {s.requested}</Row>
-  <Row label="Array size">{s.power.toFixed(2)} kWp</Row>
+  {p.mode==='Demand'&&s.demand>0&&capacity>0&&!s.yieldKwh?
+   <p>{props.sunlight.busy?'Sizing panels from hourly sunlight…':'Retry sunlight data to size panels by demand.'}</p>:
+   <><Row label="Placed / requested">{s.count} / {s.requested}</Row>
+   <Row label="Array size">{s.power.toFixed(2)} kWp</Row></>}
   {capacity>0&&s.requested>capacity&&<p className="warn">The roof fits {capacity} of {s.requested} requested panels.</p>}
   {p.mode==='Demand'&&s.count<s.required&&s.required>2*s.maximum&&<p className="warn">Demand exceeds this inverter’s automatic sizing range.</p>}
   {s.count>s.requested&&<p>Raised to meet the minimum string length on each active tracker.</p>}

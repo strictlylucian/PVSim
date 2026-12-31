@@ -9,6 +9,8 @@ import {ProjectDialog} from './ProjectDialog'
 import {useDesign,useShortcuts} from './useDesign'
 import {useWorkspace} from './useWorkspace'
 import {useDraft} from './useDraft'
+import {useSunlight} from './useSunlight'
+import {SunlightStatus} from './SolarResource'
 import {Roof} from './Roof'
 import RoofMap from './RoofMap'
 import {Needs,Panels,Household} from './Energy'
@@ -21,10 +23,11 @@ export function App({initial,store,switchTo}:Session){
  const [modal,open]=useState(''),[error,report]=useState('')
  const [tool,start]=useState<Tool>('select'),[index,select]=useState(0)
  const aside=useRef<HTMLDivElement>(null)
- const {p,change,actions}=useDesign(initial.project,report,()=>{start('select');select(0)})
+ const {p,change,actions,applySunlight}=useDesign(initial.project,report,()=>{start('select');select(0)})
  const draft=useDraft(initial,store,p)
  const design=useMemo(()=>layout(p),[p.roofs,p.holes,p.pitch,p.azimuth,p.gap,p.rowEdge,p.orientation,p.custom,p.module,p.setback,p.sections])
  const s=useMemo(()=>simulate(p,design),[p,design])
+ const sunlight=useSunlight({p,s},applySunlight)
  const {step,go:page,tab,view,editor}=useWorkspace(s.circuit)
  useEffect(()=>{document.title=p.name+' · PVSim'},[p.name])
  const exportProject=()=>open('export')
@@ -53,11 +56,12 @@ export function App({initial,store,switchTo}:Session){
   <aside>
    <div className="scroll" ref={aside}>
     {step===0&&<Roof {...plan} {...edit} key={p.site}/>}
-    {step===1&&<Needs {...plan} open={devices}/>}
-    {step===2&&<Panels {...plan}/>}
+    {step===1&&<Needs {...plan} sunlight={sunlight} open={devices}/>}
+    {step===2&&<Panels {...plan} sunlight={sunlight}/>}
     {step===3&&<Electrical {...plan} tab={tab} view={view}/>}
     {step===4&&<Summary {...plan}/>}
    </div>
+   <SunlightStatus sunlight={sunlight}/>
    <WorkflowFooter {...nav}/>
   </aside>
   {step===0||step===2?<RoofMap {...plan} {...edit} {...actions} show={step===2}/>:<div className="stage" key={step}>

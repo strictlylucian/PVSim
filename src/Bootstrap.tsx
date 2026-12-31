@@ -1,6 +1,7 @@
 import {useEffect,useState,type ComponentType} from 'react'
 import {loadProject} from './storage'
 import type {Library,RecordSnapshot} from './projectLibrary'
+import {AerialProvider} from './Aerial'
 import {Recovery} from './Recovery'
 export type Session={store:Library,initial:RecordSnapshot,switchTo:(record:RecordSnapshot)=>void}
 export function Bootstrap({app:App}:{app:ComponentType<Session>}){
@@ -15,5 +16,5 @@ export function Bootstrap({app:App}:{app:ComponentType<Session>}){
   set({store:session!.store,initial:record})
   window.scrollTo(0,0)
  }
- return <App key={session.initial.key} {...session} switchTo={switchTo}/>
+ return <AerialProvider key={session.initial.key}><App {...session} switchTo={switchTo}/></AerialProvider>
 }

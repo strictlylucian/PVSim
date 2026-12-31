@@ -5,7 +5,7 @@ import type {Change,Project} from './project'
 import type {Layout} from './geometry'
 import type {Simulation} from './simulation'
 export type Plan={p:Project,change:Change,layout:Layout,s:Simulation,report:(msg:string)=>void}
-export type Tool='select'|'pan'|'draw'|'hole'|'box'|'measure'
+export type Tool='select'|'pan'|'draw'|'hole'|'box'|'measure'|'slope'
 export type Editor={tool:Tool,start:(v:Tool)=>void,index:number,select:(i:number)=>void,go:(point:[number,number],name:string,ring?:[number,number][])=>void}
 export function Field({label,value,onChange,unit,min,max,step='any',icon}:{label:string,value:number,onChange:(v:number)=>void,unit?:string,min:number,max:number,step?:number|'any',icon?:ReactNode}){
  const [draft,set]=useState<string>(),[issue,warn]=useState('')

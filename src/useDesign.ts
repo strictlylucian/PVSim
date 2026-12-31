@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState} from 'react'
 import type {Project} from './project'
+import {withSunlight,type SunlightResult} from './planes'
 import {begin,record,undo,redo,updateDesign} from './history'
 
 export function useDesign(initial:Project,report:(message:string)=>void,reset:()=>void){
@@ -18,12 +19,14 @@ export function useDesign(initial:Project,report:(message:string)=>void,reset:()
  }
  function change(patch:Partial<Project>){
   try{
-   if(current.current!==history)throw Error('The project changed while data was loading. Retry with the current design.')
-   const next=updateDesign(p,patch)
-   if(next===p)return
+   const latest=current.current
+   // Every user revision moves at least one history stack. Background sunlight keeps both.
+   if(latest.past!==history.past||latest.future!==history.future)throw Error('The project changed while data was loading. Retry with the current design.')
+   const next=updateDesign(latest.present,patch)
+   if(next===latest.present)return
    const el=document.activeElement
    const input=el?.matches('textarea,input[type=number]')?el:null
-   save(record(history,next,!!input&&input===typing.current))
+   save(record(latest,next,!!input&&input===typing.current))
    typing.current=input
   }catch(e){report(e instanceof Error?e.message:String(e))}
  }
@@ -36,7 +39,15 @@ export function useDesign(initial:Project,report:(message:string)=>void,reset:()
   undo:history.past.length?()=>travel(undo):undefined,
   redo:history.future.length?()=>travel(redo):undefined
  }
- return {p,change,actions}
+ function applySunlight(result:SunlightResult){
+  const latest=current.current
+  const present=withSunlight(latest.present,result)
+  if(present===latest.present)return
+  // Weather is a resource, not a user edit. Preserve reviews, typing groups and both history stacks.
+  current.current={...latest,present}
+  commit(current.current)
+ }
+ return {p,change,actions,applySunlight}
 }
 export type Actions=ReturnType<typeof useDesign>['actions']
 export function useShortcuts(actions:Actions,projects:()=>void,exportProject:()=>void){
